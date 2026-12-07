@@ -234,34 +234,11 @@ export interface paths {
 		}
 		/**
 		 * Get a webhook resource
-		 * @description Returns the webhook resource or subject types on which webhooks can
-		 *     be registered.
-		 *
-		 *     Each resource/subject type contains an `events` link that returns the
-		 *     paginated list of specific events each individual subject type can
-		 *     emit.
-		 *
-		 *     This endpoint is publicly accessible and does not require
-		 *     authentication or scopes.
+		 * @description Returns the webhook resource or subject types on which webhooks can be registered.
+		 *     Each resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.
+		 *     This endpoint is publicly accessible and does not require authentication or scopes.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A mapping of resource/subject types pointing to their individual event types. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["subject_types"]
-					}
-				}
-			}
-		}
+		readonly get: operations["list_hook_events"]
 		readonly put?: never
 		readonly post?: never
 		readonly delete?: never
@@ -274,119 +251,17 @@ export interface paths {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/** @description A resource or subject type. */
-				readonly subject_type: "repository" | "workspace"
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List subscribable webhook types
-		 * @description Returns a paginated list of all valid webhook events for the
-		 *     specified entity.
-		 *     **The team and user webhooks are deprecated, and you should use workspace instead.
-		 *     For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).**
-		 *
-		 *     This is public data that does not require any scopes or authentication.
-		 *
-		 *     NOTE: The example response is a truncated response object for the `workspace` `subject_type`.
-		 *     We return the same structure for the other `subject_type` objects.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description A resource or subject type. */
-					readonly subject_type: "repository" | "workspace"
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A paginated list of webhook types available to subscribe on. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_hook_events"]
-					}
-				}
-				/** @description If an invalid `{subject_type}` value was specified. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
 			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
-		 * List public repositories
-		 * @deprecated
-		 * @description **This endpoint is deprecated. Please use the
-		 *     [workspace scoped alternative](/cloud/bitbucket/rest/api-group-repositories/#api-repositories-workspace-get).**
-		 *
-		 *     Returns a paginated list of all public repositories.
-		 *
-		 *     This endpoint also supports filtering and sorting of the results. See
-		 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.
+		 * List subscribable webhook types
+		 * @description Returns a paginated list of all valid webhook events for the specified entity.
+		 *     **The team and user webhooks are deprecated, and you should use workspace instead. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).**
+		 *     This is public data that does not require any scopes or authentication.
+		 *     NOTE: The example response is a truncated response object for the `workspace` `subject_type`. We return the same structure for the other `subject_type` objects.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Filter the results to include only repositories created on or
-					 *     after this [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601)
-					 *      timestamp. Example: `YYYY-MM-DDTHH:mm:ss.sssZ`
-					 */
-					readonly after?: string
-					/**
-					 * @description Query string to narrow down the response as per [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering).
-					 *     `role` parameter must also be specified.
-					 */
-					readonly q?: string
-					/**
-					 * @description Filters the result based on the authenticated user's role on each repository.
-					 *
-					 *     * **member**: returns repositories to which the user has explicit read access
-					 *     * **contributor**: returns repositories to which the user has explicit write access
-					 *     * **admin**: returns repositories to which the user has explicit administrator access
-					 *     * **owner**: returns all repositories owned by the current user
-					 */
-					readonly role?: "admin" | "contributor" | "member" | "owner"
-					/** @description Field by which the results should be sorted as per [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering). */
-					readonly sort?: string
-				}
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description All public repositories. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_repositories"]
-					}
-				}
-			}
-		}
+		readonly get: operations["list_hook_events_for_resource"]
 		readonly put?: never
 		readonly post?: never
 		readonly delete?: never
@@ -566,6 +441,10 @@ export interface paths {
 		 *     with an existing repository's slug. But if there is no conflict,
 		 *     the new location will be returned in the `Location` header of the
 		 *     response.
+		 *
+		 *     Note: Changing the `enforced_signed_commits` setting requires the workspace
+		 *     to be on a Premium plan. Cannot be disabled while the setting is enforced
+		 *     at the project or workspace level.
 		 */
 		readonly put: {
 			readonly parameters: {
@@ -622,7 +501,7 @@ export interface paths {
 						readonly "application/json": components["schemas"]["repository"]
 					}
 				}
-				/** @description If the input document was invalid, or if the caller lacks the privilege to create repositories under the targeted account. */
+				/** @description If the input document was invalid, if the caller lacks the privilege to create repositories under the targeted account, or if `enforced_signed_commits` cannot be changed. */
 				readonly 400: {
 					headers: Readonly<Record<string, unknown>>
 					content: {
@@ -669,6 +548,18 @@ export interface paths {
 		 *     The project must be assigned for all repositories. If the project is not provided,
 		 *     the repository is automatically assigned to the oldest project in the workspace.
 		 *
+		 *     Note: In order to require signed commits for the newly created repository,
+		 *     pass in `enforced_signed_commits` as part of the request body as shown in
+		 *     the example below. This requires the workspace to be on a Premium plan.
+		 *     Cannot be disabled while the setting is enforced at the project or
+		 *     workspace level.
+		 *
+		 *     ```
+		 *     $ curl -X POST -H "Content-Type: application/json" -d '{
+		 *         "enforced_signed_commits": true
+		 *     }' https://api.bitbucket.org/2.0/repositories/teamsinspace/hablanding
+		 *     ```
+		 *
 		 *     Note: In the examples above, the workspace ID `teamsinspace`,
 		 *     and/or the repository name `hablanding` can be replaced by UUIDs.
 		 */
@@ -704,7 +595,7 @@ export interface paths {
 						readonly "application/json": components["schemas"]["repository"]
 					}
 				}
-				/** @description If the input document was invalid, or if the caller lacks the privilege to create repositories under the targeted account. */
+				/** @description If the input document was invalid, if the caller lacks the privilege to create repositories under the targeted account, or if `enforced_signed_commits` cannot be changed. */
 				readonly 400: {
 					headers: Readonly<Record<string, unknown>>
 					content: {
@@ -1978,18 +1869,27 @@ export interface paths {
 		}
 		/**
 		 * Get a commit application property
-		 * @description Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 		 */
 		readonly get: operations["getCommitHostedPropertyValue"]
 		/**
 		 * Update a commit application property
-		 * @description Update an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Update an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 		 */
 		readonly put: operations["updateCommitHostedPropertyValue"]
 		readonly post?: never
 		/**
 		 * Delete a commit application property
-		 * @description Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
 		 */
 		readonly delete: operations["deleteCommitHostedPropertyValue"]
 		readonly options?: never
@@ -2876,147 +2776,6 @@ export interface paths {
 				}
 			}
 		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/components": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List components
-		 * @deprecated
-		 * @description Returns the components that have been defined in the issue tracker.
-		 *
-		 *     This resource is only available on repositories that have the issue
-		 *     tracker enabled.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The components that have been defined in the issue tracker. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_components"]
-					}
-				}
-				/** @description The specified repository does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/components/{component_id}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The component's id */
-				readonly component_id: number
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get a component for issues
-		 * @deprecated
-		 * @description Returns the specified issue tracker component object.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The component's id */
-					readonly component_id: number
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The specified component object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["component"]
-					}
-				}
-				/** @description The specified repository or component does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
 		readonly delete?: never
 		readonly options?: never
 		readonly head?: never
@@ -4846,77 +4605,26 @@ export interface paths {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
+			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
 		 * List webhooks for a repository
 		 * @description Returns a paginated list of webhooks installed on this repository.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The paginated list of installed webhooks. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_webhook_subscriptions"]
-					}
-				}
-				/** @description If the authenticated user does not have permission to access the webhooks. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the repository does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get: operations["list_repository_hooks"]
 		readonly put?: never
 		/**
 		 * Create a webhook for a repository
 		 * @description Creates a new webhook on the specified repository.
 		 *
-		 *     Example:
+		 *     Workspace webhooks are fired for events from all repositories
+		 *     contained by that workspace.
 		 *
+		 *     Example:
 		 *     ```
 		 *     $ curl -X POST -u credentials -H 'Content-Type: application/json'
-		 *       https://api.bitbucket.org/2.0/repositories/my-workspace/my-repo-slug/hooks
+		 *       https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks
 		 *       -d '
 		 *         {
 		 *           "description": "Webhook Description",
@@ -4931,66 +4639,21 @@ export interface paths {
 		 *         }'
 		 *     ```
 		 *
-		 *     When the `secret` is provided it will be used as the key to generate a HMAC
-		 *     digest value sent in the `X-Hub-Signature` header at delivery time. Passing
-		 *     a `null` or empty `secret` or not passing a `secret` will leave the webhook's
-		 *     secret unset. Bitbucket only generates the `X-Hub-Signature` when the webhook's
+		 *     When the `secret` is provided it will be used as the key to
+		 *     generate a HMAC digest value sent in the `X-Hub-Signature` header
+		 *     at delivery time. Passing a `null` or empty `secret` or not
+		 *     passing a `secret` will leave the webhook's secret unset.
+		 *     Bitbucket only generates the `X-Hub-Signature` when the webhook's
 		 *     secret is set.
 		 *
-		 *     Note that this call requires the webhook scope, as well as any scope
+		 *     This call requires the webhook scope, as well as any scope
 		 *     that applies to the events that the webhook subscribes to. In the
 		 *     example above that means: `webhook`, `repository` and `issue`.
 		 *
-		 *     Also note that the `url` must properly resolve and cannot be an
-		 *     internal, non-routed address.
+		 *     The `url` must properly resolve and cannot be an internal,
+		 *     non-routed address.
 		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description If the webhook was registered successfully. */
-				readonly 201: {
-					headers: {
-						/** @description The URL of new newly created webhook. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the authenticated user does not have permission to install webhooks on the specified repository. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the repository does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly post: operations["create_repository_hook"]
 		readonly delete?: never
 		readonly options?: never
 		readonly head?: never
@@ -5001,65 +4664,15 @@ export interface paths {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/** @description Installed webhook's ID */
-				readonly uid: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
+			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
 		 * Get a webhook for a repository
-		 * @description Returns the webhook with the specified id installed on the specified
-		 *     repository.
+		 * @description Returns the webhook with the specified id installed on the
+		 *     specified repository.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The webhook subscription object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the webhook or repository does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get: operations["get_repository_hook"]
 		/**
 		 * Update a webhook for a repository
 		 * @description Updates the specified webhook subscription.
@@ -5072,2013 +4685,23 @@ export interface paths {
 		 *     * `active`
 		 *     * `events`
 		 *
-		 *     The hook's secret is used as a key to generate the HMAC hex digest sent in the
-		 *     `X-Hub-Signature` header at delivery time. This signature is only generated
-		 *     when the hook has a secret.
+		 *     The hook's secret is used as a key to generate the HMAC hex digest
+		 *     sent in the `X-Hub-Signature` header at delivery time. This
+		 *     signature is only generated when the hook has a secret.
 		 *
-		 *     Set the hook's secret by passing the new value in the `secret` field. Passing a
-		 *     `null` value in the `secret` field will remove the secret from the hook. The
-		 *     hook's secret can be left unchanged by not passing the `secret` field in the
-		 *     request.
+		 *     Set the hook's secret by passing the new value in the `secret`
+		 *     field. Passing a `null` value in the `secret` field will remove
+		 *     the secret from the hook. The hook's secret can be left unchanged
+		 *     by not passing the `secret` field in the request.
 		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The webhook subscription object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the authenticated user does not have permission to update the webhook. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the webhook or repository does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly put: operations["update_repository_hook"]
 		readonly post?: never
 		/**
 		 * Delete a webhook for a repository
 		 * @description Deletes the specified webhook subscription from the given
 		 *     repository.
 		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description When the webhook was deleted successfully */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description If the authenticated user does not have permission to delete the webhook. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the webhook or repository does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List issues
-		 * @deprecated
-		 * @description Returns the issues in the issue tracker.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A paginated list of the issues matching any filter criteria that were provided. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_issues"]
-					}
-				}
-				/** @description The specified repository does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		/**
-		 * Create an issue
-		 * @deprecated
-		 * @description Creates a new issue.
-		 *
-		 *     This call requires authentication. Private repositories or private
-		 *     issue trackers require the caller to authenticate with an account that
-		 *     has appropriate authorization.
-		 *
-		 *     The authenticated user is used for the issue's `reporter` field.
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			/** @description The new issue. The only required element is `title`. All other elements can be omitted from the body. */
-			readonly requestBody: {
-				readonly content: {
-					readonly "application/json": components["schemas"]["issue"]
-				}
-			}
-			readonly responses: {
-				/** @description The newly created issue. */
-				readonly 201: {
-					headers: {
-						/** @description The (absolute) URL of the newly created issue. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content: {
-						readonly "application/json": components["schemas"]["issue"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user isn't authorized to create the issue. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get an issue
-		 * @deprecated
-		 * @description Returns the specified issue.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The issue object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue"]
-					}
-				}
-				/** @description When the authenticated user isn't authorized to access the issue. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified issue is unavailable. */
-				readonly 410: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		/**
-		 * Update an issue
-		 * @deprecated
-		 * @description Modifies the issue.
-		 *
-		 *     ```
-		 *     $ curl https://api.bitbucket.org/2.0/repostories/evzijst/dogslow/issues/123 \
-		 *       -u evzijst -s -X PUT -H 'Content-Type: application/json' \
-		 *       -d '{
-		 *       "title": "Updated title",
-		 *       "assignee": {
-		 *         "account_id": "5d5355e8c6b9320d9ea5b28d"
-		 *       },
-		 *       "priority": "minor",
-		 *       "version": {
-		 *         "name": "1.0"
-		 *       },
-		 *       "component": null
-		 *     }'
-		 *     ```
-		 *
-		 *     This example changes the `title`, `assignee`, `priority` and the
-		 *     `version`. It also removes the value of the `component` from the issue
-		 *     by setting the field to `null`. Any field not present keeps its existing
-		 *     value.
-		 *
-		 *     Each time an issue is edited in the UI or through the API, an immutable
-		 *     change record is created under the `/issues/123/changes` endpoint. It
-		 *     also has a comment associated with the change.
-		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The updated issue object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue"]
-					}
-				}
-				/** @description When the authenticated user isn't authorized to access the issue. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly post?: never
-		/**
-		 * Delete an issue
-		 * @deprecated
-		 * @description Deletes the specified issue. This requires write access to the
-		 *     repository.
-		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicates the issue was deleted successfully. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description When the authenticated user isn't authorized to delete the issue. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/attachments": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List attachments for an issue
-		 * @deprecated
-		 * @description Returns all attachments for this issue.
-		 *
-		 *     This returns the files' meta data. This does not return the files'
-		 *     actual contents.
-		 *
-		 *     The files are always ordered by their upload date.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A paginated list of all attachments for this issue. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_issue_attachments"]
-					}
-				}
-				/** @description If the issue tracker is private and the request was not authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		/**
-		 * Upload an attachment to an issue
-		 * @deprecated
-		 * @description Upload new issue attachments.
-		 *
-		 *     To upload files, perform a `multipart/form-data` POST containing one
-		 *     or more file fields.
-		 *
-		 *     When a file is uploaded with the same name as an existing attachment,
-		 *     then the existing file will be replaced.
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description An empty response document. */
-				readonly 201: {
-					headers: {
-						/** @description The URL to the issue's collection of attachments. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content?: never
-				}
-				/** @description If no files were uploaded, or if the wrong `Content-Type` was used. */
-				readonly 400: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description If the issue tracker is private and the request was not authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/attachments/{path}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/** @description Path to the file. */
-				readonly path: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get attachment for an issue
-		 * @deprecated
-		 * @description Returns the contents of the specified file attachment.
-		 *
-		 *     Note that this endpoint does not return a JSON response, but instead
-		 *     returns a redirect pointing to the actual file that in turn will return
-		 *     the raw contents.
-		 *
-		 *     The redirect URL contains a one-time token that has a limited lifetime.
-		 *     As a result, the link should not be persisted, stored, or shared.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/** @description Path to the file. */
-					readonly path: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A redirect to the file's contents */
-				readonly 302: {
-					headers: {
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content?: never
-				}
-				/** @description If the issue tracker is private and the request was not authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		/**
-		 * Delete an attachment for an issue
-		 * @deprecated
-		 * @description Deletes an attachment.
-		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/** @description Path to the file. */
-					readonly path: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicates that the deletion was successful */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description If the issue tracker is private and the request was not authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/changes": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List changes on an issue
-		 * @deprecated
-		 * @description Returns the list of all changes that have been made to the specified
-		 *     issue. Changes are returned in chronological order with the oldest
-		 *     change first.
-		 *
-		 *     Each time an issue is edited in the UI or through the API, an immutable
-		 *     change record is created under the `/issues/123/changes` endpoint. It
-		 *     also has a comment associated with the change.
-		 *
-		 *     Note that this operation is changing significantly, due to privacy changes.
-		 *     See the [announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-changes-gdpr/#changes-to-the-issue-changes-api)
-		 *     for details.
-		 *
-		 *     Changes support [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) that
-		 *     can be used to search for specific changes. For instance, to see
-		 *     when an issue transitioned to "resolved":
-		 *
-		 *     ```
-		 *     $ curl -s https://api.bitbucket.org/2.0/repositories/site/master/issues/1/changes \
-		 *        -G --data-urlencode='q=changes.state.new = "resolved"'
-		 *     ```
-		 *
-		 *     This resource is only available on repositories that have the issue
-		 *     tracker enabled.
-		 *
-		 *     N.B.
-		 *
-		 *     The `changes.assignee` and `changes.assignee_account_id` fields are not
-		 *     a `user` object. Instead, they contain the raw `username` and
-		 *     `account_id` of the user. This is to protect the integrity of the audit
-		 *     log even after a user account gets deleted.
-		 *
-		 *     The `changes.assignee` field is deprecated will disappear in the
-		 *     future. Use `changes.assignee_account_id` instead.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Query string to narrow down the response. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for details.
-					 */
-					readonly q?: string
-					/**
-					 * @description Name of a response property to sort results. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#sorting-query-results)
-					 *     for details.
-					 */
-					readonly sort?: string
-				}
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Returns all the issue changes that were made on the specified issue. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_log_entries"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		/**
-		 * Modify the state of an issue
-		 * @deprecated
-		 * @description Makes a change to the specified issue.
-		 *
-		 *     For example, to change an issue's state and assignee, create a new
-		 *     change object that modifies these fields:
-		 *
-		 *     ```
-		 *     curl https://api.bitbucket.org/2.0/site/master/issues/1234/changes \
-		 *       -s -u evzijst -X POST -H "Content-Type: application/json" \
-		 *       -d '{
-		 *         "changes": {
-		 *           "assignee_account_id": {
-		 *             "new": "557058:c0b72ad0-1cb5-4018-9cdc-0cde8492c443"
-		 *           },
-		 *           "state": {
-		 *             "new": 'resolved"
-		 *           }
-		 *         }
-		 *         "message": {
-		 *           "raw": "This is now resolved."
-		 *         }
-		 *       }'
-		 *     ```
-		 *
-		 *     The above example also includes a custom comment to go alongside the
-		 *     change. This comment will also be visible on the issue page in the UI.
-		 *
-		 *     The fields of the `changes` object are strings, not objects. This
-		 *     allows for immutable change log records, even after user accounts,
-		 *     milestones, or other objects recorded in a change entry, get renamed or
-		 *     deleted.
-		 *
-		 *     The `assignee_account_id` field stores the account id. When POSTing a
-		 *     new change and changing the assignee, the client should therefore use
-		 *     the user's account_id in the `changes.assignee_account_id.new` field.
-		 *
-		 *     This call requires authentication. Private repositories or private
-		 *     issue trackers require the caller to authenticate with an account that
-		 *     has appropriate authorization.
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			/** @description The new issue state change. The only required elements are `changes.[].new`. All other elements can be omitted from the body. */
-			readonly requestBody: {
-				readonly content: {
-					readonly "application/json": components["schemas"]["issue_change"]
-				}
-			}
-			readonly responses: {
-				/** @description The newly created issue change. */
-				readonly 201: {
-					headers: {
-						/** @description The (absolute) URL of the newly created issue change. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content: {
-						readonly "application/json": components["schemas"]["issue_change"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user isn't authorized to modify the issue. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/changes/{change_id}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue change id */
-				readonly change_id: string
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get issue change object
-		 * @deprecated
-		 * @description Returns the specified issue change object.
-		 *
-		 *     This resource is only available on repositories that have the issue
-		 *     tracker enabled.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue change id */
-					readonly change_id: string
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The specified issue change object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_change"]
-					}
-				}
-				/** @description The specified repository or issue change does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/comments": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List comments on an issue
-		 * @deprecated
-		 * @description Returns a paginated list of all comments that were made on the
-		 *     specified issue.
-		 *
-		 *     The default sorting is oldest to newest and can be overridden with
-		 *     the `sort` query parameter.
-		 *
-		 *     This endpoint also supports filtering and sorting of the results. See
-		 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for more details.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Query string to narrow down the response as per
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering).
-					 */
-					readonly q?: string
-				}
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A paginated list of issue comments. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_issue_comments"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		/**
-		 * Create a comment on an issue
-		 * @deprecated
-		 * @description Creates a new issue comment.
-		 *
-		 *     ```
-		 *     $ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/issues/42/comments/ \
-		 *       -X POST -u evzijst \
-		 *       -H 'Content-Type: application/json' \
-		 *       -d '{"content": {"raw": "Lorem ipsum."}}'
-		 *     ```
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			/** @description The new issue comment object. */
-			readonly requestBody: {
-				readonly content: {
-					readonly "application/json": components["schemas"]["issue_comment"]
-				}
-			}
-			readonly responses: {
-				/** @description The newly created comment. */
-				readonly 201: {
-					headers: {
-						/** @description The location of the newly issue comment. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content?: never
-				}
-				/** @description If the input was invalid, or if the comment being created is detected as spam */
-				readonly 400: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/comments/{comment_id}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The id of the comment. */
-				readonly comment_id: number
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get a comment on an issue
-		 * @deprecated
-		 * @description Returns the specified issue comment object.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The id of the comment. */
-					readonly comment_id: number
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The issue comment. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_comment"]
-					}
-				}
-			}
-		}
-		/**
-		 * Update a comment on an issue
-		 * @deprecated
-		 * @description Updates the content of the specified issue comment. Note that only
-		 *     the `content.raw` field can be modified.
-		 *
-		 *     ```
-		 *     $ curl https://api.bitbucket.org/2.0/repositories/atlassian/prlinks/issues/42/comments/5728901 \
-		 *       -X PUT -u evzijst \
-		 *       -H 'Content-Type: application/json' \
-		 *       -d '{"content": {"raw": "Lorem ipsum."}'
-		 *     ```
-		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The id of the comment. */
-					readonly comment_id: number
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			/** @description The updated comment. */
-			readonly requestBody: {
-				readonly content: {
-					readonly "application/json": components["schemas"]["issue_comment"]
-				}
-			}
-			readonly responses: {
-				/** @description The updated issue comment. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_comment"]
-					}
-				}
-				/** @description If the input was invalid, or if the update to the comment is detected as spam */
-				readonly 400: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly post?: never
-		/**
-		 * Delete a comment on an issue
-		 * @deprecated
-		 * @description Deletes the specified comment.
-		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The id of the comment. */
-					readonly comment_id: number
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicates successful deletion. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/vote": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Check if current user voted for an issue
-		 * @deprecated
-		 * @description Check whether the authenticated user has voted for this issue.
-		 *     A 204 status code indicates that the user has voted, while a 404
-		 *     implies they haven't.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description If the authenticated user has not voted for this issue. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the authenticated user has not voted for this issue, or when the repo does not exist, or does not have an issue tracker. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		/**
-		 * Vote for an issue
-		 * @deprecated
-		 * @description Vote for this issue.
-		 *
-		 *     To cast your vote, do an empty PUT. The 204 status code indicates that
-		 *     the operation was successful.
-		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicating the authenticated user has cast their vote successfully. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly post?: never
-		/**
-		 * Remove vote for an issue
-		 * @deprecated
-		 * @description Retract your vote.
-		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Unexpected error. */
-				readonly default: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/{issue_id}/watch": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The issue id */
-				readonly issue_id: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Check if current user is watching a issue
-		 * @deprecated
-		 * @description Indicated whether or not the authenticated user is watching this
-		 *     issue.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description If the authenticated user is watching this issue. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the authenticated user is not watching this issue, or when the repo does not exist, or does not have an issue tracker. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		/**
-		 * Watch an issue
-		 * @deprecated
-		 * @description Start watching this issue.
-		 *
-		 *     To start watching this issue, do an empty PUT. The 204 status code
-		 *     indicates that the operation was successful.
-		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicates that the authenticated user successfully started watching this issue. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the authenticated user is not watching this issue, or when the repo does not exist, or does not have an issue tracker. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly post?: never
-		/**
-		 * Stop watching an issue
-		 * @deprecated
-		 * @description Stop watching this issue.
-		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The issue id */
-					readonly issue_id: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Indicates that the authenticated user successfully stopped watching this issue. */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The specified repository or issue does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/export": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		readonly get?: never
-		readonly put?: never
-		/**
-		 * Export issues
-		 * @deprecated
-		 * @description A POST request to this endpoint initiates a new background celery task that archives the repo's issues.
-		 *
-		 *     When the job has been accepted, it will return a 202 (Accepted) along with a unique url to this job in the
-		 *     'Location' response header. This url is the endpoint for where the user can obtain their zip files."
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			/** @description The options to apply to the export. Available options include `project_key` and `project_name` which, if specified, are used as the Jira space key and name in the exported Jira json format. Option `send_email` specifies whether an email should be sent upon export result. Option `include_attachments` specifies whether attachments are included in the export. */
-			readonly requestBody?: {
-				readonly content: {
-					readonly "application/json": components["schemas"]["export_options"]
-				}
-			}
-			readonly responses: {
-				/** @description The export job has been accepted */
-				readonly 202: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description The request wasn't authenticated properly */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user does not have admin permission on the repo */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description The repo does not exist or does not have an issue tracker */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/export/{repo_name}-issues-{task_id}.zip": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/** @description The name of the repo */
-				readonly repo_name: string
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/** @description The ID of the export task */
-				readonly task_id: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Check issue export status
-		 * @deprecated
-		 * @description This endpoint is used to poll for the progress of an issue export
-		 *     job and return the zip file after the job is complete.
-		 *     As long as the job is running, this will return a 202 response
-		 *     with in the response body a description of the current status.
-		 *
-		 *     After the job has been scheduled, but before it starts executing, the endpoint
-		 *     returns a 202 response with status `ACCEPTED`.
-		 *
-		 *     Once it starts running, it is a 202 response with status `STARTED` and progress filled.
-		 *
-		 *     After it is finished, it becomes a 200 response with status `SUCCESS` or `FAILURE`.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The name of the repo */
-					readonly repo_name: string
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/** @description The ID of the export task */
-					readonly task_id: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Export job accepted */
-				readonly 202: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_job_status"]
-					}
-				}
-				/** @description The request wasn't authenticated properly */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user does not have admin permission on the repo */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description No export job has begun */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/issues/import": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Check issue import status
-		 * @deprecated
-		 * @description When using GET, this endpoint reports the status of the current import task.
-		 *
-		 *     After the job has been scheduled, but before it starts executing, the endpoint
-		 *     returns a 202 response with status `ACCEPTED`.
-		 *
-		 *     Once it starts running, it is a 202 response with status `STARTED` and progress filled.
-		 *
-		 *     After it is finished, it becomes a 200 response with status `SUCCESS` or `FAILURE`.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Import job complete with either FAILURE or SUCCESS status */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_job_status"]
-					}
-				}
-				/** @description Import job started */
-				readonly 202: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_job_status"]
-					}
-				}
-				/** @description The request wasn't authenticated properly */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user does not have admin permission on the repo */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description No export job has begun */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		/**
-		 * Import issues
-		 * @deprecated
-		 * @description A POST request to this endpoint will import the zip file given by the archive parameter into the repository. All
-		 *     existing issues will be deleted and replaced by the contents of the imported zip file.
-		 *
-		 *     Imports are done through a multipart/form-data POST. There is one valid and required form field, with the name
-		 *     "archive," which needs to be a file field:
-		 *
-		 *     ```
-		 *     $ curl -u <username> -X POST -F archive=@/path/to/file.zip https://api.bitbucket.org/2.0/repositories/<owner_username>/<repo_slug>/issues/import
-		 *     ```
-		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Import job accepted */
-				readonly 202: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["issue_job_status"]
-					}
-				}
-				/** @description The request wasn't authenticated properly */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description When the authenticated user does not have admin permission on the repo */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description No export job has begun */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description Import already running */
-				readonly 409: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly delete?: never
+		readonly delete: operations["delete_repository_hook"]
 		readonly options?: never
 		readonly head?: never
 		readonly patch?: never
@@ -7172,68 +4795,18 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/repositories/{workspace}/{repo_slug}/milestones": {
+	readonly "/repositories/{workspace}/{repo_slug}/merge-queues": {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
+			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
-		 * List milestones
-		 * @deprecated
-		 * @description Returns the milestones that have been defined in the issue tracker.
-		 *
-		 *     This resource is only available on repositories that have the issue
-		 *     tracker enabled.
+		 * List merge queues
+		 * @description Lists merge queues configured for a repository. Optionally filter by branch.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The milestones that have been defined in the issue tracker. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_milestones"]
-					}
-				}
-				/** @description The specified repository does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get: operations["listMergeQueues"]
 		readonly put?: never
 		readonly post?: never
 		readonly delete?: never
@@ -7242,72 +4815,65 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/repositories/{workspace}/{repo_slug}/milestones/{milestone_id}": {
+	readonly "/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}": {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/** @description The milestone's id */
-				readonly milestone_id: number
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
+			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
-		 * Get a milestone
-		 * @deprecated
-		 * @description Returns the specified issue tracker milestone object.
+		 * Get a merge queue
+		 * @description Gets a merge queue by UUID.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description The milestone's id */
-					readonly milestone_id: number
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The specified milestone object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["milestone"]
-					}
-				}
-				/** @description The specified repository or milestone does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get: operations["getMergeQueue"]
 		readonly put?: never
 		readonly post?: never
 		readonly delete?: never
+		readonly options?: never
+		readonly head?: never
+		readonly patch?: never
+		readonly trace?: never
+	}
+	readonly "/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue": {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path?: never
+			readonly cookie?: never
+		}
+		/**
+		 * List pullrequests in a merge queue
+		 * @description Lists pullrequests currently associated with a merge queue.
+		 */
+		readonly get: operations["listMergeQueuePullRequests"]
+		readonly put?: never
+		readonly post?: never
+		readonly delete?: never
+		readonly options?: never
+		readonly head?: never
+		readonly patch?: never
+		readonly trace?: never
+	}
+	readonly "/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}": {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path?: never
+			readonly cookie?: never
+		}
+		/**
+		 * Get a pullrequest in a merge queue
+		 * @description Gets a specific pullrequest in a merge queue.
+		 */
+		readonly get: operations["getMergeQueuePullRequest"]
+		readonly put?: never
+		readonly post?: never
+		/**
+		 * Remove a pullrequest from a merge queue
+		 * @description Removes a pullrequest from the specified merge queue asynchronously.
+		 */
+		readonly delete: operations["removePullRequestFromMergeQueue"]
 		readonly options?: never
 		readonly head?: never
 		readonly patch?: never
@@ -8350,6 +5916,15 @@ export interface paths {
 		 *     are derived from the JSON equivalent by turning each property into a key-value pair with the JSON path
 		 *     of the property as the new key.
 		 *
+		 *     ## Optional on-demand query parameters
+		 *
+		 *     Use `merge_defaults=true` to merge repository-level defaults into the supplied YAML. Pipelines merges
+		 *     `image`, `options`, `clone`, `export`, `labels`, and definitions. The supplied YAML still controls
+		 *     pipeline steps.
+		 *
+		 *     Use `target_branch_to_create` to create a branch from the requested branch or commit target before the
+		 *     run starts. Pipelines then uses the new branch as the on-demand pipeline target.
+		 *
 		 *     ## Trigger on-demand pipeline for a branch
 		 *
 		 *     You can initiate an on-demand pipeline for a specific branch. This branch will be used to determine
@@ -9017,18 +6592,27 @@ export interface paths {
 		}
 		/**
 		 * Get a repository application property
-		 * @description Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 		 */
 		readonly get: operations["getRepositoryHostedPropertyValue"]
 		/**
 		 * Update a repository application property
-		 * @description Update an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Update an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 		 */
 		readonly put: operations["updateRepositoryHostedPropertyValue"]
 		readonly post?: never
 		/**
 		 * Delete a repository application property
-		 * @description Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
 		 */
 		readonly delete: operations["deleteRepositoryHostedPropertyValue"]
 		readonly options?: never
@@ -10259,8 +7843,7 @@ export interface paths {
 				}
 				/**
 				 * @description If the authenticated user does not have access to the pull request,
-				 *     if the provided comment is not a top-level comment,
-				 *     or if the comment is not on the diff.
+				 *     or if the provided comment is not a top-level comment.
 				 */
 				readonly 403: {
 					headers: Readonly<Record<string, unknown>>
@@ -10709,6 +8292,15 @@ export interface paths {
 		/**
 		 * Merge a pull request
 		 * @description Merges the pull request.
+		 *
+		 *     If the destination branch has an active merge queue, the pull request
+		 *     is added to the queue instead. The API returns a 202 with a polling
+		 *     link to the task-status API in the Location header, even when `async`
+		 *     is false. Calling it again on a queued pull request returns the same
+		 *     link.
+		 *
+		 *     Merge queues support the `merge_commit`, `squash` and `rebase_merge`
+		 *     strategies. If no strategy is given, the queue's default is used.
 		 */
 		readonly post: {
 			readonly parameters: {
@@ -10765,10 +8357,24 @@ export interface paths {
 					headers: Readonly<Record<string, unknown>>
 					content?: never
 				}
+				/** @description If the pull request cannot be merged, or its merge queue is not accepting pull requests */
+				readonly 400: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
 				/** @description Unable to merge because one of the refs involved changed while attempting to merge */
 				readonly 409: {
 					headers: Readonly<Record<string, unknown>>
 					content?: never
+				}
+				/** @description If the merge queue for the destination branch could not be checked. Retry the request later */
+				readonly 503: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
 				}
 				/**
 				 * @description If the merge took too long and timed out.
@@ -10859,6 +8465,14 @@ export interface paths {
 		 *         }
 		 *     }
 		 *     ```
+		 *
+		 *     If the pull request was added to a merge queue, the task reports its
+		 *     landing through the queue. A PENDING status is returned while it is in
+		 *     the queue, with a `queued_pullrequest` object once the queue has it. A
+		 *     SUCCESS status is returned once it merges, and an error if it leaves
+		 *     the queue without merging. The error message can contain Markdown.
+		 *
+		 *     Unknown or expired task IDs return a PENDING status.
 		 */
 		readonly get: {
 			readonly parameters: {
@@ -10889,7 +8503,7 @@ export interface paths {
 					headers: Readonly<Record<string, unknown>>
 					content?: never
 				}
-				/** @description If the provided task ID does not relate to this pull request, or if something went wrong during the merge operation */
+				/** @description If the provided task ID does not relate to this pull request, if something went wrong during the merge operation, or if the pull request left the merge queue without merging */
 				readonly 400: {
 					headers: Readonly<Record<string, unknown>>
 					content?: never
@@ -10903,6 +8517,137 @@ export interface paths {
 				readonly 409: {
 					headers: Readonly<Record<string, unknown>>
 					content?: never
+				}
+			}
+		}
+		readonly put?: never
+		readonly post?: never
+		readonly delete?: never
+		readonly options?: never
+		readonly head?: never
+		readonly patch?: never
+		readonly trace?: never
+	}
+	readonly "/repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks": {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The id of the pull request. */
+				readonly pull_request_id: number
+				/**
+				 * @description This can either be the repository slug or the UUID of the repository,
+				 *     surrounded by curly-braces, for example: `{repository UUID}`.
+				 */
+				readonly repo_slug: string
+				/**
+				 * @description This can either be the workspace ID (slug) or the workspace UUID
+				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
+				 */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		/**
+		 * List pull request mergeability checks
+		 * @description Returns the mergeability checks Bitbucket performs for this pull request, and whether each one
+		 *     currently allows the pull request to be merged - simulating what the merge endpoint checks before
+		 *     actually merging.
+		 *
+		 *     Checks cover pull request state, the current user's merge permissions, Git conflicts, configured
+		 *     standard and custom merge checks, and merge queue status when available. Each check's `blocking`
+		 *     attribute indicates whether it currently prevents merging. A failed check does not necessarily block a merge.
+		 *
+		 *     `pullrequest_state_check`, `current_user_permission_check`, and `git_mergeability_check` cover state,
+		 *     permission, and Git eligibility. One `standard_merge_check` is included per configured branch/merge
+		 *     restriction, and one `custom_pre_merge_check`/`custom_on_merge_check` per activated custom check - both
+		 *     omitted entirely, not reported as passing, when not configured. Not exhaustive: conditions Bitbucket can't
+		 *     evaluate without attempting the merge (e.g. dependency-merge requirements) aren't included. See
+		 *     `PullRequestMergeabilityCheckSchema` for per-check fields, and `q` below to exclude the checks that
+		 *     are expensive to evaluate.
+		 *
+		 *     For repositories with merge queues enabled, a `merge_queue_check` reports queue availability and
+		 *     whether the pull request is already queued. It is included for open, non-draft pull requests when the
+		 *     destination branch requires queueing, and for already-queued pull requests with a configured queue.
+		 *     The check is omitted when no merge queue is configured for the destination branch. When the check is
+		 *     present, `merge_queue` contains that configured queue's UUID, name and state. Already-queued pull requests
+		 *     return their blocking state check and any applicable queue check, without evaluating Git or other merge checks.
+		 *     A failed queue configuration read fails the whole request with `500`, as for custom merge check results.
+		 *
+		 *     Returns `500` if custom merge checks are configured but their results aren't currently retrievable,
+		 *     since the real merge action requires them too and would fail the same way.
+		 */
+		readonly get: {
+			readonly parameters: {
+				readonly query?: {
+					/** @description Only a limited subset of BBQL is supported here. Checks that are expensive to calculate can be excluded: `type!="git_mergeability_check"` skips Git conflict evaluation, and `check.kind!="maximum_commits_behind"` skips the bounded Git ancestry check behind that standard merge check. Combine both with `AND` (either order). Anything else returns `400 Bad Request`. */
+					readonly q?: string
+				}
+				readonly header?: never
+				readonly path: {
+					/** @description The id of the pull request. */
+					readonly pull_request_id: number
+					/**
+					 * @description This can either be the repository slug or the UUID of the repository,
+					 *     surrounded by curly-braces, for example: `{repository UUID}`.
+					 */
+					readonly repo_slug: string
+					/**
+					 * @description This can either be the workspace ID (slug) or the workspace UUID
+					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
+					 */
+					readonly workspace: string
+				}
+				readonly cookie?: never
+			}
+			readonly requestBody?: never
+			readonly responses: {
+				/** @description The collection of checks that determine whether the specified pull request can be merged. */
+				readonly 200: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["pullrequest_mergeability_checks"]
+					}
+				}
+				/** @description If `q` is an unsupported filter expression. */
+				readonly 400: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description If the request was not authenticated. */
+				readonly 401: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description If the authenticated user does not have access to the pull request. */
+				readonly 403: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description If the repository or pull request does not exist. */
+				readonly 404: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description If the mergeability request rate limit has been exceeded. */
+				readonly 429: {
+					headers: Readonly<Record<string, unknown>>
+					content?: never
+				}
+				/** @description If activated custom merge check results or enabled merge queue configuration could not be retrieved. */
+				readonly 500: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
 				}
 			}
 		}
@@ -11572,18 +9317,30 @@ export interface paths {
 		}
 		/**
 		 * Get a pull request application property
-		 * @description Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+		 *     request.
 		 */
 		readonly get: operations["getPullRequestHostedPropertyValue"]
 		/**
 		 * Update a pull request application property
-		 * @description Update an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Update an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+		 *     request.
 		 */
 		readonly put: operations["updatePullRequestHostedPropertyValue"]
 		readonly post?: never
 		/**
 		 * Delete a pull request application property
-		 * @description Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+		 *     request.
 		 */
 		readonly delete: operations["deletePullRequestHostedPropertyValue"]
 		readonly options?: never
@@ -13437,147 +11194,6 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/repositories/{workspace}/{repo_slug}/versions": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * List defined versions for issues
-		 * @deprecated
-		 * @description Returns the versions that have been defined in the issue tracker.
-		 *
-		 *     This resource is only available on repositories that have the issue
-		 *     tracker enabled.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The versions that have been defined in the issue tracker. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_versions"]
-					}
-				}
-				/** @description The specified repository does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/repositories/{workspace}/{repo_slug}/versions/{version_id}": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path: {
-				/**
-				 * @description This can either be the repository slug or the UUID of the repository,
-				 *     surrounded by curly-braces, for example: `{repository UUID}`.
-				 */
-				readonly repo_slug: string
-				/** @description The version's id */
-				readonly version_id: number
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		/**
-		 * Get a defined version for issues
-		 * @deprecated
-		 * @description Returns the specified issue tracker version object.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the repository slug or the UUID of the repository,
-					 *     surrounded by curly-braces, for example: `{repository UUID}`.
-					 */
-					readonly repo_slug: string
-					/** @description The version's id */
-					readonly version_id: number
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The specified version object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["version"]
-					}
-				}
-				/** @description The specified repository or version does not exist or does not have the issue tracker enabled. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
 	readonly "/repositories/{workspace}/{repo_slug}/watchers": {
 		readonly parameters: {
 			readonly query?: never
@@ -13645,63 +11261,7 @@ export interface paths {
 			readonly path?: never
 			readonly cookie?: never
 		}
-		/**
-		 * List snippets
-		 * @deprecated
-		 * @description **This endpoint is deprecated. Please use the
-		 *     [workspace scoped alternative](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-workspace-get).**
-		 *
-		 *     Returns all snippets. Like pull requests, repositories and workspaces, the
-		 *     full set of snippets is defined by what the current user has access to.
-		 *
-		 *     This includes all snippets owned by any of the workspaces the user is a member of,
-		 *     or snippets by other users that the current user is either watching or has collaborated
-		 *     on (for instance by commenting on it).
-		 *
-		 *     To limit the set of returned snippets, apply the
-		 *     `?role=[owner|contributor|member]` query parameter where the roles are
-		 *     defined as follows:
-		 *
-		 *     * `owner`: all snippets owned by the current user
-		 *     * `contributor`: all snippets owned by, or watched by the current user
-		 *     * `member`: created in a workspaces or watched by the current user
-		 *
-		 *     When no role is specified, all public snippets are returned, as well as all
-		 *     privately owned snippets watched or commented on.
-		 *
-		 *     The returned response is a normal paginated JSON list. This endpoint
-		 *     only supports `application/json` responses and no
-		 *     `multipart/form-data` or `multipart/related`. As a result, it is not
-		 *     possible to include the file contents.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/** @description Filter down the result based on the authenticated user's role (`owner`, `contributor`, or `member`). */
-					readonly role?: "contributor" | "member" | "owner"
-				}
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description A paginated list of snippets. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_snippets"]
-					}
-				}
-				/** @description If the snippet does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get?: never
 		readonly put?: never
 		/**
 		 * Create a snippet
@@ -13904,9 +11464,28 @@ export interface paths {
 		}
 		/**
 		 * List snippets in a workspace
-		 * @description Identical to [`/snippets`](/cloud/bitbucket/rest/api-group-snippets/#api-snippets-get), except that the result is further filtered
-		 *     by the snippet owner and only those that are owned by `{workspace}` are
-		 *     returned.
+		 * @description Returns a paginated list of snippets owned by `{workspace}`.
+		 *
+		 *     To limit the set of returned snippets, apply the
+		 *     `?role=[owner|contributor|member]` query parameter where the roles are
+		 *     defined as follows:
+		 *
+		 *     * `owner`: snippets owned by `{workspace}` that also belong to the current user
+		 *         (only returns results when `{workspace}` is the current user's personal workspace)
+		 *     * `contributor`: snippets owned by `{workspace}` that the current user is watching,
+		 *         plus any owned by `{workspace}` and the current user
+		 *     * `member`: all snippets owned by `{workspace}` if the current user is a member,
+		 *         otherwise only those the current user is watching
+		 *
+		 *     When no role is specified, all snippets owned by `{workspace}` are returned.
+		 *
+		 *     If the current user is not a member of `{workspace}`, only public snippets are
+		 *     returned regardless of role.
+		 *
+		 *     The returned response is a normal paginated JSON list. This endpoint
+		 *     only supports `application/json` responses and no
+		 *     `multipart/form-data` or `multipart/related`. As a result, it is not
+		 *     possible to include the file contents.
 		 */
 		readonly get: {
 			readonly parameters: {
@@ -15862,44 +13441,6 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/teams/{username}/search/code": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * Search for code in a team's repositories
-		 * @deprecated
-		 * @description This API will be deprecated on November 1, 2026.
-		 *
-		 *     Search for code in the repositories of the specified team.
-		 *
-		 *     Note that searches can match in the file's text (`content_matches`),
-		 *     the path (`path_matches`), or both.
-		 *
-		 *     You can use the same syntax for the search query as in the UI.
-		 *     E.g. to search for "foo" only within the repository "demo",
-		 *     use the query parameter `search_query=foo+repo:demo`.
-		 *
-		 *     Similar to other APIs, you can request more fields using a
-		 *     `fields` query parameter. E.g. to get some more information about
-		 *     the repository of matched files, use the query parameter
-		 *     `search_query=foo&fields=%2Bvalues.file.commit.repository`
-		 *     (the `%2B` is a URL-encoded `+`).
-		 *
-		 *     Try `fields=%2Bvalues.*.*.*.*` to get an idea what's possible.
-		 */
-		readonly get: operations["searchTeam"]
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
 	readonly "/user": {
 		readonly parameters: {
 			readonly query?: never
@@ -16014,164 +13555,6 @@ export interface paths {
 			readonly responses: {
 				/** @description Unexpected error. */
 				readonly default: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/user/permissions/repositories": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * List repository permissions for a user
-		 * @deprecated
-		 * @description **This endpoint is deprecated. Please use the
-		 *     [workspace scoped alternative](/cloud/bitbucket/rest/api-group-repositories/#api-user-workspaces-workspace-permissions-repositories-get).**
-		 *
-		 *     Returns an object for each repository the caller has explicit access
-		 *     to and their effective permission — the highest level of permission the
-		 *     caller has. This does not return public repositories that the user was
-		 *     not granted any specific permission in, and does not distinguish between
-		 *     explicit and implicit privileges.
-		 *
-		 *     Permissions can be:
-		 *
-		 *     * `admin`
-		 *     * `write`
-		 *     * `read`
-		 *
-		 *     Results may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by
-		 *     repository or permission by adding the following query string
-		 *     parameters:
-		 *
-		 *     * `q=repository.name="geordi"` or `q=permission>"read"`
-		 *     * `sort=repository.name`
-		 *
-		 *     Note that the query parameter values need to be URL escaped so that `=`
-		 *     would become `%3D`.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Query string to narrow down the response as per
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering).
-					 */
-					readonly q?: string
-					/**
-					 * @description Name of a response property sort the result by as per
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering).
-					 */
-					readonly sort?: string
-				}
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description Repository permissions for the repositories a caller has explicit access to. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_repository_permissions"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/user/permissions/workspaces": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * List workspaces for the current user
-		 * @deprecated
-		 * @description **This endpoint is deprecated. Please use the supported alternatives:**
-		 *     * [List workspaces for user](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get)
-		 *     * [Get user permission on a workspace](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-workspace-permission-get)
-		 *
-		 *     Returns an object for each workspace the caller is a member of, and
-		 *     their effective role - the highest level of privilege the caller has.
-		 *     If a user is a member of multiple groups with distinct roles, only the
-		 *     highest level is returned.
-		 *
-		 *     Permissions can be:
-		 *
-		 *     * `owner`
-		 *     * `collaborator`
-		 *     * `member`
-		 *
-		 *     **The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,
-		 *     see the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**
-		 *
-		 *     **When you move your administration from Bitbucket Cloud to admin.atlassian.com, the following fields on
-		 *     `workspace_membership` will no longer be present: `last_accessed` and `added_on`. See the
-		 *     [deprecation announcement](/cloud/bitbucket/announcement-breaking-change-workspace-membership/).**
-		 *
-		 *     Results may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by
-		 *     workspace or permission by adding the following query string parameters:
-		 *
-		 *     * `q=workspace.slug="bbworkspace1"` or `q=permission="owner"`
-		 *     * `sort=workspace.slug`
-		 *
-		 *     Note that the query parameter values need to be URL escaped so that `=`
-		 *     would become `%3D`.
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Query string to narrow down the response. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for details.
-					 */
-					readonly q?: string
-					/**
-					 * @description Name of a response property to sort results. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#sorting-query-results)
-					 *     for details.
-					 */
-					readonly sort?: string
-				}
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description All of the workspace memberships for the authenticated user. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_workspace_memberships"]
-					}
-				}
-				/** @description The request wasn't authenticated. */
-				readonly 401: {
 					headers: Readonly<Record<string, unknown>>
 					content: {
 						readonly "application/json": components["schemas"]["error"]
@@ -16793,56 +14176,29 @@ export interface paths {
 		}
 		/**
 		 * Get a user application property
-		 * @description Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 		 */
 		readonly get: operations["retrieveUserHostedPropertyValue"]
 		/**
 		 * Update a user application property
-		 * @description Update an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Update an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 		 */
 		readonly put: operations["updateUserHostedPropertyValue"]
 		readonly post?: never
 		/**
 		 * Delete a user application property
-		 * @description Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+		 * @deprecated
+		 * @description This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+		 *
+		 *     Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
 		 */
 		readonly delete: operations["deleteUserHostedPropertyValue"]
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
-	readonly "/users/{selected_user}/search/code": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * Search for code in a user's repositories
-		 * @deprecated
-		 * @description This API will be deprecated on November 1, 2026.
-		 *
-		 *     Search for code in the repositories of the specified user.
-		 *
-		 *     Note that searches can match in the file's text (`content_matches`),
-		 *     the path (`path_matches`), or both.
-		 *
-		 *     You can use the same syntax for the search query as in the UI.
-		 *     E.g. to search for "foo" only within the repository "demo",
-		 *     use the query parameter `search_query=foo+repo:demo`.
-		 *
-		 *     Similar to other APIs, you can request more fields using a
-		 *     `fields` query parameter. E.g. to get some more information about
-		 *     the repository of matched files, use the query parameter
-		 *     `search_query=foo&fields=%2Bvalues.file.commit.repository`
-		 *     (the `%2B` is a URL-encoded `+`).
-		 */
-		readonly get: operations["searchAccount"]
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
 		readonly options?: never
 		readonly head?: never
 		readonly patch?: never
@@ -17145,88 +14501,6 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/workspaces": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * List workspaces for user
-		 * @deprecated
-		 * @description **This endpoint is deprecated. Please use the
-		 *     [supported alternative](/cloud/bitbucket/rest/api-group-workspaces/#api-user-workspaces-get).**
-		 *
-		 *     Returns a list of workspaces accessible by the authenticated user.
-		 *
-		 *     Results may be further [filtered or sorted](/cloud/bitbucket/rest/intro/#filtering) by
-		 *     workspace or permission by adding the following query string parameters:
-		 *
-		 *     * `q=slug="bbworkspace1"` or `q=is_private=true`
-		 *     * `sort=created_on`
-		 *
-		 *     Note that the query parameter values need to be URL escaped so that `=`
-		 *     would become `%3D`.
-		 *
-		 *     **The `collaborator` role is being removed from the Bitbucket Cloud API. For more information,
-		 *     see the [deprecation announcement](/cloud/bitbucket/deprecation-notice-collaborator-role/).**
-		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: {
-					/**
-					 * @description Query string to narrow down the response. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#filtering) for details.
-					 */
-					readonly q?: string
-					/**
-					 * @description Filters the workspaces based on the authenticated user's role on each workspace.
-					 *
-					 *                 * **member**: returns a list of all the workspaces which the caller is a member of
-					 *                     at least one workspace group or repository
-					 *                 * **collaborator**: returns a list of workspaces which the caller has write access
-					 *                     to at least one repository in the workspace
-					 *                 * **owner**: returns a list of workspaces which the caller has administrator access
-					 */
-					readonly role?: "collaborator" | "member" | "owner"
-					/**
-					 * @description Name of a response property to sort results. See
-					 *     [filtering and sorting](/cloud/bitbucket/rest/intro/#sorting-query-results)
-					 *     for details.
-					 */
-					readonly sort?: string
-				}
-				readonly header?: never
-				readonly path?: never
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The list of workspaces accessible by the authenticated user. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["paginated_workspaces"]
-					}
-				}
-				/** @description The request wasn't authenticated. */
-				readonly 401: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
 	readonly "/workspaces/{workspace}": {
 		readonly parameters: {
 			readonly query?: never
@@ -17283,7 +14557,7 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/workspaces/{workspace}/hooks": {
+	readonly "/workspaces/{workspace}/codesearch": {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
@@ -17296,11 +14570,201 @@ export interface paths {
 			}
 			readonly cookie?: never
 		}
+		readonly get?: never
+		readonly put?: never
 		/**
-		 * List webhooks for a workspace
-		 * @description Returns a paginated list of webhooks installed on this workspace.
+		 * Search code in a workspace
+		 * @description Search code across repositories in a workspace.
+		 *
+		 *     Results are limited to the repositories that the calling user can
+		 *     access.
+		 *
+		 *     #### Supported authentication
+		 *
+		 *     The endpoint requires a credential that identifies the calling user.
+		 *     The following authentication modes are accepted:
+		 *
+		 *     - Browser session cookie (Bitbucket web UI)
+		 *     - Atlassian API token (Basic auth using your email and a scoped API
+		 *       token that includes both `repository:read` and `workspace:read`)
+		 *     - OAuth 2.0 via Forge or an Atlassian app (3LO or 2LO, with both
+		 *       `repository:read` and `workspace:read` granted to the app)
+		 *     - Bitbucket repository, project, or workspace access tokens
+		 *
+		 *     Authentication modes that **do not** identify the user, including
+		 *     Atlassian Connect JWT, legacy Bitbucket OAuth not migrated to
+		 *     identity, app passwords, and API keys, are rejected with a `403`.
+		 *
+		 *     #### Request body
+		 *
+		 *     Requires `Content-Type: application/json`. Anything else returns `415`.
+		 *
+		 *     `query.search_term` is required. These fields are accepted:
+		 *
+		 *     - `query.search_term`: non-blank, at most 1024 characters
+		 *     - `query.filters`
+		 *     - `config.max_results`: a JSON integer (a string or float is rejected),
+		 *       1 to 100, default 50
+		 *     - `config.search_mode`: `LEXICAL` or omitted
+		 *     - `request_id` and `pagination.next_cursor`: see "Pagination"
+		 *
+		 *     Any other field is ignored.
+		 *
+		 *     ```json
+		 *     {
+		 *       "query": {
+		 *         "search_term": "logr",
+		 *         "filters": { "attribute": "language", "eq": "go" }
+		 *       },
+		 *       "config": {
+		 *         "max_results": 10
+		 *       }
+		 *     }
+		 *     ```
+		 *
+		 *     #### Search mode
+		 *
+		 *     This endpoint performs lexical code search only. `config.search_mode`
+		 *     is fixed to `LEXICAL` server-side, so callers may omit the field or
+		 *     set it explicitly to `LEXICAL`. Any other value returns a `400`.
+		 *
+		 *     #### Filters
+		 *
+		 *     Use `query.filters` to narrow a search. For example, to search for
+		 *     `logr` only in Go files whose path matches `cmd/*\/main.go`:
+		 *
+		 *     ```json
+		 *     {
+		 *       "query": {
+		 *         "search_term": "logr",
+		 *         "filters": {
+		 *           "and": [
+		 *             { "attribute": "language", "eq": "go" },
+		 *             { "attribute": "path", "wildcard": "cmd/*\/main.go" }
+		 *           ]
+		 *         }
+		 *       }
+		 *     }
+		 *     ```
+		 *
+		 *     A filter names an `attribute` and exactly one operator:
+		 *
+		 *     * `eq` matches a value, and works with every attribute. Values are
+		 *       not case-sensitive.
+		 *     * `wildcard` matches a pattern, and works only with `path` and
+		 *       `repository`. In a pattern, `*` matches any run of characters and `?`
+		 *       matches one character. A pattern must match the whole value. On
+		 *       `repository` it ignores case, and on `path` it is case-sensitive.
+		 *
+		 *     Setting both `eq` and `wildcard` on one filter returns `400`.
+		 *
+		 *     These attributes are supported:
+		 *
+		 *     * `repository`: a repository slug, such as `my-repo`. Use a wildcard
+		 *       such as `my-*` to match every slug that starts with `my-`.
+		 *     * `path`: with `eq`, a value such as `src/main` matches any path that
+		 *       contains those folder or file names in that order, such as
+		 *       `app/src/main/App.java`. Each name must match in full. With
+		 *       `wildcard`, the pattern must match the whole file path, such as
+		 *       `*\/main.go`.
+		 *     * `language`: a language name, such as `go`, `python`, or
+		 *       `javascript`. To filter by file extension, use `extension`.
+		 *     * `extension`: a file extension without the dot, such as `go` or `py`.
+		 *     * `project`: a project key or name.
+		 *     * `scm`: the source control host of the repository.
+		 *     * `branches`: searches run on the default branch only. Set `branches`
+		 *       to `"true"` to search all indexed branches.
+		 *     * `forks`: by default, results include repositories that are forks. Set
+		 *       `forks` to `"true"` to get results from forks only, or to `"false"` to
+		 *       get results from repositories that are not forks.
+		 *
+		 *     `branches` only accepts the value `"true"`. `branches` and `forks` only
+		 *     work when they are the whole of `query.filters`. You cannot combine
+		 *     them with other filters.
+		 *
+		 *     Combine filters with `and`, `or`, and `not`. Filters can nest up to 5
+		 *     levels deep, and the workspace filter this endpoint adds uses one of
+		 *     them. That leaves 3 levels of `and`, `or`, or `not` around a filter.
+		 *     Deeper filters return `400`. This filter uses all 3 levels:
+		 *
+		 *     ```json
+		 *     {
+		 *       "and": [
+		 *         { "or": [
+		 *           { "not": { "attribute": "language", "eq": "python" } }
+		 *         ] },
+		 *         { "attribute": "extension", "eq": "go" }
+		 *       ]
+		 *     }
+		 *     ```
+		 *
+		 *     #### Workspace scoping
+		 *
+		 *     The endpoint always applies a `namespace = <workspace_slug>` filter
+		 *     and passes the workspace's wrapped UUID as `scope.workspace_ids`.
+		 *     Callers must **not** include a `namespace` filter in `query.filters`
+		 *     (anywhere in the tree, including nested AND/OR/NOT). Doing so returns
+		 *     `400`. A `scope.workspace_ids` value in the request body is ignored.
+		 *     The workspace in the URL always sets the scope.
+		 *
+		 *     #### Pagination
+		 *
+		 *     Pagination uses a cursor. To page beyond the first result set, include
+		 *     the `id` from the previous response as `request_id`, and the previous
+		 *     response's `pagination.next_cursor` as `pagination.next_cursor`.
+		 *     `request_id` is required whenever `pagination` is sent. Repeat
+		 *     until `pagination.has_more` is `false`.
+		 *
+		 *     On every page, `query.search_term` and `query.filters` must be the
+		 *     same as on the first page, including the order of items inside
+		 *     `and`/`or`. A different value returns `400`. `config.max_results` may
+		 *     change between pages.
+		 *
+		 *     ```json
+		 *     {
+		 *       "query": { "search_term": "logr" },
+		 *       "config": { "max_results": 10 },
+		 *       "request_id": "550e8400-e29b-41d4-a716-446655440000",
+		 *       "pagination": { "next_cursor": "eyJlbnRyaWVzIjpbeyJsZXhpY2FsS2V5Ijoi..." }
+		 *     }
+		 *     ```
+		 *
+		 *     #### Response
+		 *
+		 *     You can rely on these fields:
+		 *
+		 *     - `id`, `pagination.next_cursor`, `pagination.has_more`
+		 *     - `repositories[]`: `url`, `host`, `ns`, `name`
+		 *     - `matched_files[]`: `path`, `name`, `language`, `url`, `repositoryId`,
+		 *       `version` (the commit hash), `branch_or_tag_name`, `is_default_branch`
+		 *     - `matched_files[].matched_chunks[]`: `source_code`, `line_range`,
+		 *       `matched_line_numbers`, `matched_ranges`
+		 *     - `metadata.total_count`: an approximate size, meaningful on page 1 only
+		 *
+		 *     `branch_or_tag_name` and `is_default_branch` are left out when not
+		 *     known, and `language` can be `null`.
+		 *
+		 *     Line numbers start at 1, and `line_range.end` is the last line of the
+		 *     chunk. Each `matched_ranges` entry is `[line, start_column,
+		 *     end_column]`, where `line` is the line number in the file, the columns
+		 *     start at 0, and `end_column` is exclusive.
+		 *
+		 *     `matched_line_numbers` and `matched_ranges` mark where a search term
+		 *     appears as a whole word in the chunk. They can be empty even when the
+		 *     chunk matched.
+		 *
+		 *     Other fields can change or be removed without notice, so ignore any
+		 *     field not listed here. Treat ids and `pagination.next_cursor` as opaque.
+		 *
+		 *     Errors from this endpoint, including errors from the search backend, use
+		 *     the standard Bitbucket error envelope:
+		 *     `{"type": "error", "error": {"message": ..., "code": ...}}`.
+		 *     A backend error keeps its status code, except that a backend 5xx is
+		 *     returned as `502 Bad Gateway`. The backend's own error code, when there
+		 *     is one, is in `error.detail.upstream_code`. A `429` includes the
+		 *     backend's `Retry-After` header when the backend sends one.
 		 */
-		readonly get: {
+		readonly post: {
 			readonly parameters: {
 				readonly query?: never
 				readonly header?: never
@@ -17315,22 +14779,65 @@ export interface paths {
 			}
 			readonly requestBody?: never
 			readonly responses: {
-				/** @description The paginated list of installed webhooks. */
+				/** @description Search completed successfully. See the Response section for the fields you can rely on. */
 				readonly 200: {
 					headers: Readonly<Record<string, unknown>>
+					content?: never
+				}
+				/**
+				 * @description If the search request was invalid due to one of the following reasons:
+				 *
+				 *     * a missing or malformed `query.search_term`, `config`, or `pagination`.
+				 *
+				 *     * a `config.max_results` or `config.search_mode` value that is not allowed.
+				 *
+				 *     * an unsupported filter, a filter nested too deeply, or a `namespace` filter (the namespace is set implicitly by the workspace in the URL).
+				 *
+				 *     * a pagination cursor used with a different `query.search_term` or `query.filters`.
+				 */
+				readonly 400: {
+					headers: Readonly<Record<string, unknown>>
 					content: {
-						readonly "application/json": components["schemas"]["paginated_webhook_subscriptions"]
+						readonly "application/json": components["schemas"]["error"]
 					}
 				}
-				/** @description If the authenticated user is not an owner on the specified workspace. */
+				/** @description The request is not authenticated. */
+				readonly 401: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description The caller is not a member of the workspace (non-members get `403`, as on other workspace endpoints), the authentication mode used to make the request is not supported (see description), or the credential is missing a required scope. */
 				readonly 403: {
 					headers: Readonly<Record<string, unknown>>
 					content: {
 						readonly "application/json": components["schemas"]["error"]
 					}
 				}
-				/** @description If the specified workspace does not exist. */
+				/** @description The workspace does not exist or the feature is not enabled. */
 				readonly 404: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description `Content-Type` was not `application/json`. */
+				readonly 415: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description Too many requests, try again later. */
+				readonly 429: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
+					}
+				}
+				/** @description The search backend returned a server error or an invalid response. */
+				readonly 502: {
 					headers: Readonly<Record<string, unknown>>
 					content: {
 						readonly "application/json": components["schemas"]["error"]
@@ -17338,16 +14845,33 @@ export interface paths {
 				}
 			}
 		}
+		readonly delete?: never
+		readonly options?: never
+		readonly head?: never
+		readonly patch?: never
+		readonly trace?: never
+	}
+	readonly "/workspaces/{workspace}/hooks": {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path?: never
+			readonly cookie?: never
+		}
+		/**
+		 * List webhooks for a workspace
+		 * @description Returns a paginated list of webhooks installed on this workspace.
+		 */
+		readonly get: operations["list_workspace_hooks"]
 		readonly put?: never
 		/**
 		 * Create a webhook for a workspace
 		 * @description Creates a new webhook on the specified workspace.
 		 *
-		 *     Workspace webhooks are fired for events from all repositories contained
-		 *     by that workspace.
+		 *     Workspace webhooks are fired for events from all repositories
+		 *     contained by that workspace.
 		 *
 		 *     Example:
-		 *
 		 *     ```
 		 *     $ curl -X POST -u credentials -H 'Content-Type: application/json'
 		 *       https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks
@@ -17365,62 +14889,23 @@ export interface paths {
 		 *         }'
 		 *     ```
 		 *
-		 *     When the `secret` is provided it will be used as the key to generate a HMAC
-		 *     digest value sent in the `X-Hub-Signature` header at delivery time. Passing
-		 *     a `null` or empty `secret` or not passing a `secret` will leave the webhook's
-		 *     secret unset. Bitbucket only generates the `X-Hub-Signature` when the webhook's
+		 *     When the `secret` is provided it will be used as the key to
+		 *     generate a HMAC digest value sent in the `X-Hub-Signature` header
+		 *     at delivery time. Passing a `null` or empty `secret` or not
+		 *     passing a `secret` will leave the webhook's secret unset.
+		 *     Bitbucket only generates the `X-Hub-Signature` when the webhook's
 		 *     secret is set.
 		 *
 		 *     This call requires the webhook scope, as well as any scope
 		 *     that applies to the events that the webhook subscribes to. In the
 		 *     example above that means: `webhook`, `repository` and `issue`.
 		 *
-		 *     The `url` must properly resolve and cannot be an internal, non-routed address.
+		 *     The `url` must properly resolve and cannot be an internal,
+		 *     non-routed address.
 		 *
 		 *     Only workspace owners can install webhooks on workspaces.
 		 */
-		readonly post: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description If the webhook was registered successfully. */
-				readonly 201: {
-					headers: {
-						/** @description The URL of new newly created webhook. */
-						readonly Location?: string
-						readonly [name: string]: unknown
-					}
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the authenticated user does not have permission to install webhooks on the specified workspace. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the specified workspace does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly post: operations["create_workspace_hook"]
 		readonly delete?: never
 		readonly options?: never
 		readonly head?: never
@@ -17431,55 +14916,15 @@ export interface paths {
 		readonly parameters: {
 			readonly query?: never
 			readonly header?: never
-			readonly path: {
-				/** @description Installed webhook's ID */
-				readonly uid: string
-				/**
-				 * @description This can either be the workspace ID (slug) or the workspace UUID
-				 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-				 */
-				readonly workspace: string
-			}
+			readonly path?: never
 			readonly cookie?: never
 		}
 		/**
 		 * Get a webhook for a workspace
-		 * @description Returns the webhook with the specified id installed on the given
-		 *     workspace.
+		 * @description Returns the webhook with the specified id installed on the
+		 *     specified workspace.
 		 */
-		readonly get: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The webhook subscription object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the webhook or workspace does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly get: operations["get_workspace_hook"]
 		/**
 		 * Update a webhook for a workspace
 		 * @description Updates the specified webhook subscription.
@@ -17492,98 +14937,23 @@ export interface paths {
 		 *     * `active`
 		 *     * `events`
 		 *
-		 *     The hook's secret is used as a key to generate the HMAC hex digest sent in the
-		 *     `X-Hub-Signature` header at delivery time. This signature is only generated
-		 *     when the hook has a secret.
+		 *     The hook's secret is used as a key to generate the HMAC hex digest
+		 *     sent in the X-Hub-Signature header at delivery time.
+		 *     This signature is only generated when the hook has a secret.
 		 *
-		 *     Set the hook's secret by passing the new value in the `secret` field. Passing a
-		 *     `null` value in the `secret` field will remove the secret from the hook. The
-		 *     hook's secret can be left unchanged by not passing the `secret` field in the
-		 *     request.
+		 *     Set the hook's secret by passing the new value in the secret field
+		 *     . Passing a null value in the secret field will remove the secret
+		 *     from the hook. The hook's secret can be left unchanged by not
+		 *     passing the secret field in the request.
 		 */
-		readonly put: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description The webhook subscription object. */
-				readonly 200: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["webhook_subscription"]
-					}
-				}
-				/** @description If the authenticated user does not have permission to update the webhook. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the webhook or workspace does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly put: operations["update_workspace_hook"]
 		readonly post?: never
 		/**
 		 * Delete a webhook for a workspace
-		 * @description Deletes the specified webhook subscription from the given workspace.
+		 * @description Deletes the specified webhook subscription from the given
+		 *     workspace.
 		 */
-		readonly delete: {
-			readonly parameters: {
-				readonly query?: never
-				readonly header?: never
-				readonly path: {
-					/** @description Installed webhook's ID */
-					readonly uid: string
-					/**
-					 * @description This can either be the workspace ID (slug) or the workspace UUID
-					 *     surrounded by curly-braces, for example: `{workspace UUID}`.
-					 */
-					readonly workspace: string
-				}
-				readonly cookie?: never
-			}
-			readonly requestBody?: never
-			readonly responses: {
-				/** @description When the webhook was deleted successfully */
-				readonly 204: {
-					headers: Readonly<Record<string, unknown>>
-					content?: never
-				}
-				/** @description If the authenticated user does not have permission to delete the webhook. */
-				readonly 403: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-				/** @description If the webhook or workspace does not exist. */
-				readonly 404: {
-					headers: Readonly<Record<string, unknown>>
-					content: {
-						readonly "application/json": components["schemas"]["error"]
-					}
-				}
-			}
-		}
+		readonly delete: operations["delete_workspace_hook"]
 		readonly options?: never
 		readonly head?: never
 		readonly patch?: never
@@ -18207,6 +15577,10 @@ export interface paths {
 		 * Create a project in a workspace
 		 * @description Creates a new project.
 		 *
+		 *     Note: Setting `enforced_signed_commits` requires the workspace to be on a
+		 *     Premium plan. Cannot be disabled while the setting is enforced at the
+		 *     workspace level.
+		 *
 		 *     Note that the avatar has to be embedded as either a data-url
 		 *     or a URL to an external image as shown in the examples below:
 		 *
@@ -18284,6 +15658,13 @@ export interface paths {
 					}
 					content: {
 						readonly "application/json": components["schemas"]["project"]
+					}
+				}
+				/** @description The request body is invalid, or `enforced_signed_commits` can't be set. */
+				readonly 400: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
 					}
 				}
 				/** @description The user requesting to create a project does not have the necessary permissions. */
@@ -18404,6 +15785,10 @@ export interface paths {
 		 *     to change the key itself. In such a scenario, the location of the
 		 *     project is changed and is returned in the `Location` header of the
 		 *     response.
+		 *
+		 *     Note: Changing the `enforced_signed_commits` setting requires the workspace
+		 *     to be on a Premium plan. Cannot be disabled while the setting is enforced
+		 *     at the workspace level.
 		 */
 		readonly put: {
 			readonly parameters: {
@@ -18448,6 +15833,13 @@ export interface paths {
 					}
 					content: {
 						readonly "application/json": components["schemas"]["project"]
+					}
+				}
+				/** @description The request body is invalid, or `enforced_signed_commits` can't be changed. */
+				readonly 400: {
+					headers: Readonly<Record<string, unknown>>
+					content: {
+						readonly "application/json": components["schemas"]["error"]
 					}
 				}
 				/** @description The requesting user isn't authorized to update or create the project. */
@@ -20038,44 +17430,6 @@ export interface paths {
 		readonly patch?: never
 		readonly trace?: never
 	}
-	readonly "/workspaces/{workspace}/search/code": {
-		readonly parameters: {
-			readonly query?: never
-			readonly header?: never
-			readonly path?: never
-			readonly cookie?: never
-		}
-		/**
-		 * Search for code in a workspace
-		 * @deprecated
-		 * @description This API will be deprecated on November 1, 2026.
-		 *
-		 *     Search for code in the repositories of the specified workspace.
-		 *
-		 *     Note that searches can match in the file's text (`content_matches`),
-		 *     the path (`path_matches`), or both.
-		 *
-		 *     You can use the same syntax for the search query as in the UI.
-		 *     E.g. to search for "foo" only within the repository "demo",
-		 *     use the query parameter `search_query=foo+repo:demo`.
-		 *
-		 *     Similar to other APIs, you can request more fields using a
-		 *     `fields` query parameter. E.g. to get some more information about
-		 *     the repository of matched files, use the query parameter
-		 *     `search_query=foo&fields=%2Bvalues.file.commit.repository`
-		 *     (the `%2B` is a URL-encoded `+`).
-		 *
-		 *     Try `fields=%2Bvalues.*.*.*.*` to get an idea what's possible.
-		 */
-		readonly get: operations["searchWorkspace"]
-		readonly put?: never
-		readonly post?: never
-		readonly delete?: never
-		readonly options?: never
-		readonly head?: never
-		readonly patch?: never
-		readonly trace?: never
-	}
 	readonly "/workspaces/{workspace}/settings/gpg/public-key": {
 		readonly parameters: {
 			readonly query?: never
@@ -20373,6 +17727,8 @@ export interface components {
 				}
 				/** @description Apply the restriction to branches that match this pattern. Active when `branch_match_kind` is `glob`. Will be empty when `branch_match_kind` is `branching_model`. */
 				readonly pattern: string
+				/** @description List of source branch names allowed to push back to the restricted branch. Used in conjunction with pipeline-based restrictions. */
+				readonly pipelines_source_branches?: readonly string[]
 				readonly users?: readonly components["schemas"]["account"][]
 				/**
 				 * @description Value with kind-specific semantics:
@@ -20558,24 +17914,31 @@ export interface components {
 				readonly raw?: string
 				readonly user?: components["schemas"]["account"]
 			}))
-		readonly component: {
-			readonly type: "component"
-		} & (Omit<components["schemas"]["object"], "type"> &
+		readonly current_user_permission_check: {
+			readonly type: "current_user_permission_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
+			Readonly<Record<string, unknown>>)
+		readonly custom_merge_check: {
+			readonly type: "custom_merge_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
 			(Readonly<Record<string, unknown>> & {
-				readonly id?: number
-				readonly links?: {
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly self?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-				}
-				readonly name?: string
+				/** @description Identifies which custom check this is, as `{'type': 'custom_merge_check_definition', 'id': '...', 'name': '...'}`, where `id` is the ARI of the custom check extension. */
+				readonly check: Readonly<Record<string, unknown>>
+				/** @description Present when the custom check provides one; omitted when absent. */
+				readonly message?: string
+				/** @enum {string} */
+				readonly type: "custom_on_merge_check" | "custom_pre_merge_check"
+				/** @description Present when a persisted result exists: the persisted custom check result UUID. Omitted for on-merge checks known but not yet triggered. */
+				readonly uuid?: string
 			}))
+		readonly custom_on_merge_check: {
+			readonly type: "custom_on_merge_check"
+		} & (Omit<components["schemas"]["custom_merge_check"], "type"> &
+			Readonly<Record<string, unknown>>)
+		readonly custom_pre_merge_check: {
+			readonly type: "custom_pre_merge_check"
+		} & (Omit<components["schemas"]["custom_merge_check"], "type"> &
+			Readonly<Record<string, unknown>>)
 		/**
 		 * Default Reviewer and Type
 		 * @description Object containing a user that is a default reviewer and the type of reviewer
@@ -20831,17 +18194,6 @@ export interface components {
 			readonly type: string
 		}
 		/**
-		 * Export Options
-		 * @description Options for issue export.
-		 */
-		readonly export_options: Readonly<Record<string, unknown>> & {
-			readonly include_attachments?: boolean
-			readonly project_key?: string
-			readonly project_name?: string
-			readonly send_email?: boolean
-			readonly type: string
-		}
-		/**
 		 * File Conflict
 		 * @description A file conflict object.
 		 */
@@ -20869,6 +18221,20 @@ export interface components {
 				| "unknown"
 			readonly type: string
 		}
+		readonly git_mergeability_check: {
+			readonly type: "git_mergeability_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
+			(Readonly<Record<string, unknown>> & {
+				/** @description Present when this check is blocking: `{'details': {'href': '...'}}`, linking to this pull request's `conflicts` endpoint. */
+				readonly links?: Readonly<Record<string, unknown>>
+				/**
+				 * @description Present when `status` is `PASSED` or `FAILED`: the Git-level outcome for the selected source and destination heads. Omitted when `status` is `UNKNOWN` (Bitbucket could not evaluate Git mergeability, e.g. due to a timeout); this doesn't imply the pull request is conflict-free.
+				 * @enum {string}
+				 */
+				readonly reason?: "clean" | "conflicts" | "merge_impossible"
+				/** @enum {string} */
+				readonly type: "git_mergeability_check"
+			}))
 		readonly GPG_account_key: {
 			readonly type: "GPG_account_key"
 		} & (Omit<components["schemas"]["object"], "type"> &
@@ -20989,233 +18355,6 @@ export interface components {
 			/** @description Summary of the webhook event type. */
 			readonly label?: string
 		}
-		readonly issue: {
-			readonly type: "issue"
-		} & (Omit<components["schemas"]["object"], "type"> &
-			(Readonly<Record<string, unknown>> & {
-				readonly assignee?: components["schemas"]["account"]
-				readonly component?: components["schemas"]["component"]
-				readonly content?: {
-					/** @description The user's content rendered as HTML. */
-					readonly html?: string
-					/**
-					 * @description The type of markup language the raw content is to be interpreted in.
-					 * @enum {string}
-					 */
-					readonly markup?: "creole" | "markdown" | "plaintext"
-					/** @description The text as it was typed by a user. */
-					readonly raw?: string
-				}
-				/** Format: date-time */
-				readonly created_on?: string
-				/** Format: date-time */
-				readonly edited_on?: string
-				readonly id?: number
-				/** @enum {string} */
-				readonly kind?: "bug" | "enhancement" | "proposal" | "task"
-				readonly links?: {
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly attachments?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly comments?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly html?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly self?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly vote?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly watch?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-				}
-				readonly milestone?: components["schemas"]["milestone"]
-				/** @enum {string} */
-				readonly priority?:
-					"blocker" | "critical" | "major" | "minor" | "trivial"
-				readonly reporter?: components["schemas"]["account"]
-				readonly repository?: components["schemas"]["repository"]
-				/** @enum {string} */
-				readonly state?:
-					| "closed"
-					| "duplicate"
-					| "invalid"
-					| "new"
-					| "on hold"
-					| "open"
-					| "resolved"
-					| "submitted"
-					| "wontfix"
-				readonly title?: string
-				/** Format: date-time */
-				readonly updated_on?: string
-				readonly version?: components["schemas"]["version"]
-				readonly votes?: number
-			}))
-		readonly issue_attachment: {
-			readonly type: "issue_attachment"
-		} & (Omit<components["schemas"]["object"], "type"> &
-			(Readonly<Record<string, unknown>> & {
-				readonly links?: {
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly self?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-				}
-				readonly name?: string
-			}))
-		/**
-		 * Issue Change
-		 * @description An issue change.
-		 */
-		readonly issue_change: Readonly<Record<string, unknown>> & {
-			readonly changes?: {
-				readonly assignee?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly component?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly content?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly kind?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly milestone?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly priority?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly state?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly title?: {
-					readonly new?: string
-					readonly old?: string
-				}
-				readonly version?: {
-					readonly new?: string
-					readonly old?: string
-				}
-			}
-			/** Format: date-time */
-			readonly created_on?: string
-			readonly issue?: components["schemas"]["issue"]
-			readonly links?: {
-				/**
-				 * Link
-				 * @description A link to a resource related to this object.
-				 */
-				readonly issue?: {
-					/** Format: uri */
-					readonly href?: string
-					readonly name?: string
-				}
-				/**
-				 * Link
-				 * @description A link to a resource related to this object.
-				 */
-				readonly self?: {
-					/** Format: uri */
-					readonly href?: string
-					readonly name?: string
-				}
-			}
-			readonly message?: {
-				/** @description The user's content rendered as HTML. */
-				readonly html?: string
-				/**
-				 * @description The type of markup language the raw content is to be interpreted in.
-				 * @enum {string}
-				 */
-				readonly markup?: "creole" | "markdown" | "plaintext"
-				/** @description The text as it was typed by a user. */
-				readonly raw?: string
-			}
-			readonly name?: string
-			readonly type: string
-			readonly user?: components["schemas"]["account"]
-		}
-		readonly issue_comment: {
-			readonly type: "issue_comment"
-		} & (Omit<components["schemas"]["comment"], "type"> &
-			(Readonly<Record<string, unknown>> & {
-				readonly issue?: components["schemas"]["issue"]
-			}))
-		/**
-		 * Issue Job Status
-		 * @description The status of an import or export job
-		 */
-		readonly issue_job_status: {
-			/** @description The total number of issues already imported/exported */
-			readonly count?: number
-			/** @description The percentage of issues already imported/exported */
-			readonly pct?: number
-			/** @description The phase of the import/export job */
-			readonly phase?: string
-			/**
-			 * @description The status of the import/export job
-			 * @enum {string}
-			 */
-			readonly status?: "ACCEPTED" | "FAILURE" | "RUNNING" | "STARTED"
-			/** @description The total number of issues being imported/exported */
-			readonly total?: number
-			readonly type?: string
-		}
 		/**
 		 * Link
 		 * @description A link to a resource related to this object.
@@ -21225,24 +18364,66 @@ export interface components {
 			readonly href?: string
 			readonly name?: string
 		}
-		readonly milestone: {
-			readonly type: "milestone"
+		readonly merge_queue: {
+			readonly type: "merge_queue"
 		} & (Omit<components["schemas"]["object"], "type"> &
 			(Readonly<Record<string, unknown>> & {
-				readonly id?: number
-				readonly links?: {
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly self?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-				}
-				readonly name?: string
+				/** @description The merge queue name. */
+				readonly name: string
+				/** @description The configuration state returned by the merge queue service. Known values are `ACTIVE`, `DRAINING`, `INACTIVE`, and `UNKNOWN`. `ACTIVE` accepts entries; `DRAINING` blocks entry; `INACTIVE` does not require queueing. Unknown values are returned unchanged. The merge endpoint only accepts new entries when the state is `ACTIVE`. */
+				readonly state: string
+				/** @description The merge queue UUID. */
+				readonly uuid: string
 			}))
+		readonly merge_queue_check: {
+			readonly type: "merge_queue_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
+			(Readonly<Record<string, unknown>> & {
+				/** @description Whether this check is currently preventing the pull request from being merged. */
+				readonly blocking: boolean
+				readonly merge_queue: components["schemas"]["merge_queue"]
+				/** @description Whether the pull request is already queued, according to its current lifecycle state. */
+				readonly queued: boolean
+				/** @description Whether the destination branch currently requires queueing. */
+				readonly required: boolean
+				/** @enum {string} */
+				readonly type: "merge_queue_check"
+			}))
+		/**
+		 * Merge Queue PullRequest Object
+		 * @description The pullrequest object in a merge queue.
+		 */
+		readonly merge_queue_pullrequest: {
+			/** Format: date-time */
+			readonly last_activity_on?: string
+			readonly merge_queue?: components["schemas"]["merge_queue_reference"]
+			readonly pipeline?: components["schemas"]["pipeline"]
+			readonly pullrequest?: components["schemas"]["pullrequest"]
+			/** Format: date-time */
+			readonly queued_on?: string
+			/** @description The one-based position of the pullrequest in the merge queue. */
+			readonly rank?: number
+			/** @enum {string} */
+			readonly status?:
+				| "AWAITING_MERGE"
+				| "MERGE_IN_PROGRESS"
+				| "PROCESSING"
+				| "QUEUED"
+				| "REMOVING"
+				| "UNKNOWN"
+			/** @enum {string} */
+			readonly type?: "queued_pullrequest"
+		}
+		/**
+		 * Merge Queue Reference
+		 * @description A reference to the merge queue holding a pullrequest.
+		 */
+		readonly merge_queue_reference: {
+			/** @enum {string} */
+			readonly type?: "merge_queue"
+			/** Format: uuid */
+			readonly uuid?: string
+		}
 		/** @description Base type for most resource objects. It defines the common `type` element that identifies an object's type. It also identifies the element as Swagger's `discriminator`. */
 		readonly object: Readonly<Record<string, unknown>> & {
 			readonly type: string
@@ -21408,29 +18589,6 @@ export interface components {
 			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
 			readonly size?: number
 			readonly values?: readonly components["schemas"]["commitstatus"][]
-		}
-		/**
-		 * Paginated Components
-		 * @description A paginated list of issue tracker components.
-		 */
-		readonly paginated_components: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["component"][]
 		}
 		/**
 		 * Paginated Default Reviewer and Type
@@ -21658,127 +18816,26 @@ export interface components {
 			readonly pagelen?: number
 			/**
 			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
+			 * @description Link to previous page if it exists. A collection's first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
 			 */
 			readonly previous?: string
 			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
 			readonly size?: number
 			readonly values?: readonly components["schemas"]["hook_event"][]
 		}
-		/**
-		 * Paginated Issue Attachment
-		 * @description A paginated list of issue attachments.
-		 */
-		readonly paginated_issue_attachments: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
+		/** Paginated Merge Queue PullRequests */
+		readonly paginated_merge_queue_pullrequests: {
 			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
 			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
 			readonly size?: number
-			readonly values?: readonly components["schemas"]["issue_attachment"][]
+			readonly values?: readonly components["schemas"]["merge_queue_pullrequest"][]
 		}
-		/**
-		 * Paginated Issue Comments
-		 * @description A paginated list of issue comments.
-		 */
-		readonly paginated_issue_comments: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
+		/** Paginated Merge Queues */
+		readonly paginated_merge_queues: {
 			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
 			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
 			readonly size?: number
-			readonly values?: readonly components["schemas"]["issue_comment"][]
-		}
-		/**
-		 * Paginated Issues
-		 * @description A paginated list of issues.
-		 */
-		readonly paginated_issues: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["issue"][]
-		}
-		/**
-		 * Paginated Log Entries
-		 * @description A paginated list of issue changes.
-		 */
-		readonly paginated_log_entries: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["issue_change"][]
-		}
-		/**
-		 * Paginated Milestones
-		 * @description A paginated list of issue tracker milestones.
-		 */
-		readonly paginated_milestones: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["milestone"][]
+			readonly values?: readonly components["schemas"]["merge_queue"][]
 		}
 		/**
 		 * Paginated Pipeline Cache
@@ -22405,29 +19462,6 @@ export interface components {
 			readonly values?: readonly components["schemas"]["treeentry"][]
 		}
 		/**
-		 * Paginated Versions
-		 * @description A paginated list of issue tracker versions.
-		 */
-		readonly paginated_versions: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["version"][]
-		}
-		/**
 		 * Paginated Webhook Subscriptions
 		 * @description A paginated list of webhook subscriptions
 		 */
@@ -22437,17 +19471,8 @@ export interface components {
 			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
 			 */
 			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
 			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
 			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
 			readonly values?: readonly components["schemas"]["webhook_subscription"][]
 		}
 		/**
@@ -22495,29 +19520,6 @@ export interface components {
 			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
 			readonly size?: number
 			readonly values?: readonly components["schemas"]["workspace_membership"][]
-		}
-		/**
-		 * Paginated Workspaces
-		 * @description A paginated list of workspaces.
-		 */
-		readonly paginated_workspaces: {
-			/**
-			 * Format: uri
-			 * @description Link to the next page if it exists. The last page of a collection does not have this value. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly next?: string
-			/** @description Page number of the current results. This is an optional element that is not provided in all responses. */
-			readonly page?: number
-			/** @description Current number of objects on the existing page. The default value is 10 with 100 being the maximum allowed value. Individual APIs may enforce different values. */
-			readonly pagelen?: number
-			/**
-			 * Format: uri
-			 * @description Link to previous page if it exists. A collections first page does not have this value. This is an optional element that is not provided in all responses. Some result sets strictly support forward navigation and never provide previous links. Clients must anticipate that backwards navigation is not always available. Use this link to navigate the result set and refrain from constructing your own URLs.
-			 */
-			readonly previous?: string
-			/** @description Total number of objects in the response. This is an optional element that is not provided in all responses, as it can be expensive to compute. */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["workspace"][]
 		}
 		readonly participant: {
 			readonly type: "participant"
@@ -23211,6 +20213,14 @@ export interface components {
 				readonly created_on?: string
 				readonly description?: string
 				/**
+				 * @description Whether signed commits are required for this project:
+				 *
+				 *     - true when the workspace is on a Premium plan and enforcement is enabled at the project or the
+				 *       workspace level;
+				 *     - otherwise false.
+				 */
+				readonly enforced_signed_commits?: boolean
+				/**
 				 * @description Indicates whether the project contains publicly visible repositories.
 				 *     Note that private projects cannot contain public repositories.
 				 */
@@ -23456,6 +20466,15 @@ export interface components {
 					 * Link
 					 * @description A link to a resource related to this object.
 					 */
+					readonly mergeability_checks?: {
+						/** Format: uri */
+						readonly href?: string
+						readonly name?: string
+					}
+					/**
+					 * Link
+					 * @description A link to a resource related to this object.
+					 */
 					readonly self?: {
 						/** Format: uri */
 						readonly href?: string
@@ -23610,6 +20629,53 @@ export interface components {
 			readonly message?: string
 			readonly type: string
 		}
+		/**
+		 * Pull Request Mergeability Check
+		 * @description A mergeability check. The `type` identifies the concrete check and its additional fields.
+		 */
+		readonly pullrequest_mergeability_check: Readonly<
+			Record<string, unknown>
+		> & {
+			/** @description Whether this check is currently preventing the pull request from being merged. */
+			readonly blocking: boolean
+			/** @description Whether this check must pass for the pull request to be mergeable. */
+			readonly required: boolean
+			/**
+			 * @description Whether this check passed. `UNKNOWN` means the check could not be evaluated; it does not establish that the pull request is mergeable.
+			 * @enum {string}
+			 */
+			readonly status: "FAILED" | "PASSED" | "PENDING" | "SKIPPED" | "UNKNOWN"
+			/** @enum {string} */
+			readonly type:
+				| "current_user_permission_check"
+				| "custom_on_merge_check"
+				| "custom_pre_merge_check"
+				| "git_mergeability_check"
+				| "merge_queue_check"
+				| "pullrequest_state_check"
+				| "standard_merge_check"
+		}
+		/**
+		 * Pull Request Mergeability Checks
+		 * @description The collection of checks that determine whether the specified pull request can be merged. Every check has a `type` identifying its shape - see `pullrequest_state_check`, `current_user_permission_check`, `git_mergeability_check`, `standard_merge_check`, `custom_merge_check`, and `merge_queue_check` for what each type covers.
+		 */
+		readonly pullrequest_mergeability_checks: {
+			readonly size?: number
+			readonly values: readonly components["schemas"]["pullrequest_mergeability_check"][]
+		}
+		readonly pullrequest_state_check: {
+			readonly type: "pullrequest_state_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
+			(Readonly<Record<string, unknown>> & {
+				/**
+				 * @description The public state of the pull request. Note that a queued pull request is reported as `OPEN` here but as `blocking: true`, since it cannot be merged again while a merge is already in progress.
+				 * @enum {string}
+				 */
+				readonly state:
+					"DECLINED" | "DRAFT" | "MERGED" | "OPEN" | "SUPERSEDED" | "UNKNOWN"
+				/** @enum {string} */
+				readonly type: "pullrequest_state_check"
+			}))
 		readonly pullrequest_task: components["schemas"]["task"] & {
 			readonly links?: {
 				/**
@@ -23829,6 +20895,14 @@ export interface components {
 				readonly created_on?: string
 				readonly description?: string
 				/**
+				 * @description Whether signed commits are required for this repository:
+				 *
+				 *     - true when the workspace is on a Premium plan and enforcement is enabled at the repository, project,
+				 *       or workspace level;
+				 *     - otherwise false.
+				 */
+				readonly enforced_signed_commits?: boolean
+				/**
 				 * @description Controls the rules for forking this repository.
 				 *
 				 *     * **allow_forks**: unrestricted forking
@@ -24018,40 +21092,6 @@ export interface components {
 			readonly type: string
 			readonly user?: components["schemas"]["user"]
 		}
-		readonly search_code_search_result: {
-			/** Format: int64 */
-			readonly content_match_count?: number
-			readonly content_matches?: readonly components["schemas"]["search_content_match"][]
-			readonly file?: components["schemas"]["commit_file"]
-			readonly path_matches?: readonly components["schemas"]["search_segment"][]
-			readonly type?: string
-		}
-		readonly search_content_match: {
-			readonly lines?: readonly components["schemas"]["search_line"][]
-		}
-		readonly search_line: {
-			/** Format: int32 */
-			readonly line?: number
-			readonly segments?: readonly components["schemas"]["search_segment"][]
-		}
-		readonly search_result_page: {
-			/** Format: uri */
-			readonly next?: string
-			/** Format: int32 */
-			readonly page?: number
-			/** Format: int32 */
-			readonly pagelen?: number
-			/** Format: uri */
-			readonly previous?: string
-			readonly query_substituted?: boolean
-			/** Format: int64 */
-			readonly size?: number
-			readonly values?: readonly components["schemas"]["search_code_search_result"][]
-		}
-		readonly search_segment: {
-			readonly match?: boolean
-			readonly text?: string
-		}
 		readonly snippet: {
 			readonly type: "snippet"
 		} & (Omit<components["schemas"]["object"], "type"> &
@@ -24170,31 +21210,52 @@ export interface components {
 				/** @description The SSH key's immutable ID. */
 				readonly uuid?: string
 			}))
+		readonly standard_merge_check: {
+			readonly type: "standard_merge_check"
+		} & (Omit<components["schemas"]["pullrequest_mergeability_check"], "type"> &
+			(Readonly<Record<string, unknown>> & {
+				/** @description Whether this check is currently preventing the pull request from being merged. */
+				readonly blocking: boolean
+				/** @description Identifies which branch-restriction-backed check this is, as `{'type': 'standard_merge_check_definition', 'kind': '...'}`. See `check.kind` in the endpoint documentation for the full list of supported kinds. */
+				readonly check: Readonly<Record<string, unknown>>
+				/** @description The current observed value for this check, keyed by a check.kind-specific field name (e.g. `{'approval_count': 1}`). The shape varies per `check.kind`. */
+				readonly observed: Readonly<Record<string, unknown>>
+				/** @description Whether merge-check enforcement is currently active for the pull request (a repository-wide setting), not a property of the individual check. */
+				readonly required: boolean
+				/** @description The configured threshold for this check, keyed by a check.kind-specific field name (e.g. `{'minimum_approvals': 2}`). The shape varies per `check.kind`. */
+				readonly requirement: Readonly<Record<string, unknown>>
+				/** @enum {string} */
+				readonly type: "standard_merge_check"
+			}))
 		/**
 		 * Subject Types
 		 * @description The mapping of resource/subject types pointing to their individual event types.
 		 */
 		readonly subject_types: {
 			readonly repository?: {
-				/**
-				 * Link
-				 * @description A link to a resource related to this object.
-				 */
-				readonly events?: {
-					/** Format: uri */
-					readonly href?: string
-					readonly name?: string
+				readonly links?: {
+					/**
+					 * Link
+					 * @description A link to a resource related to this object.
+					 */
+					readonly events?: {
+						/** Format: uri */
+						readonly href?: string
+						readonly name?: string
+					}
 				}
 			}
 			readonly workspace?: {
-				/**
-				 * Link
-				 * @description A link to a resource related to this object.
-				 */
-				readonly events?: {
-					/** Format: uri */
-					readonly href?: string
-					readonly name?: string
+				readonly links?: {
+					/**
+					 * Link
+					 * @description A link to a resource related to this object.
+					 */
+					readonly events?: {
+						/** Format: uri */
+						readonly href?: string
+						readonly name?: string
+					}
 				}
 			}
 		}
@@ -24286,30 +21347,16 @@ export interface components {
 				readonly repositories?: components["schemas"]["link"]
 				readonly self?: components["schemas"]["link"]
 			})
-		readonly version: {
-			readonly type: "version"
-		} & (Omit<components["schemas"]["object"], "type"> &
-			(Readonly<Record<string, unknown>> & {
-				readonly id?: number
-				readonly links?: {
-					/**
-					 * Link
-					 * @description A link to a resource related to this object.
-					 */
-					readonly self?: {
-						/** Format: uri */
-						readonly href?: string
-						readonly name?: string
-					}
-				}
-				readonly name?: string
-			}))
 		readonly webhook_subscription: {
 			readonly type: "webhook_subscription"
 		} & (Omit<components["schemas"]["object"], "type"> &
 			(Readonly<Record<string, unknown>> & {
+				/** @description Whether or not the webhook subscription is enabled. */
 				readonly active?: boolean
-				/** Format: date-time */
+				/**
+				 * Format: date-time
+				 * @description The timestamp when the webhook subscription was created.
+				 */
 				readonly created_at?: string
 				/** @description A user-defined description of the webhook. */
 				readonly description?: string
@@ -24345,7 +21392,8 @@ export interface components {
 					| "repo:transfer"
 					| "repo:updated"
 				)[]
-				/** @description The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null` or "" to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret. */
+				readonly links?: components["schemas"]["webhooks_subscription_links"]
+				/** @description The secret to associate with the hook. The secret is never returned via the API. As such, this field is only used during updates. The secret can be set to `null`` or `""`` to remove the secret (or create a hook with no secret). Leaving out the secret field during updates will leave the secret unchanged. Leaving out the secret during creation will create a hook with no secret. */
 				readonly secret?: string
 				/** @description Indicates whether or not the hook has an associated secret. It is not possible to see the hook's secret. This field is ignored during updates. */
 				readonly secret_set?: boolean
@@ -24360,15 +21408,35 @@ export interface components {
 				 * @description The URL events get delivered to.
 				 */
 				readonly url?: string
-				/** @description The webhook's id */
+				/** @description The webhook's id. */
 				readonly uuid?: string
 			}))
+		/** Link */
+		readonly webhooks_subscription_link: {
+			/** Format: uri */
+			readonly href?: string
+		}
+		/**
+		 * Webhooks Links
+		 * @description A link to a resource related to this object.
+		 */
+		readonly webhooks_subscription_links: Readonly<Record<string, unknown>> & {
+			readonly self?: components["schemas"]["webhooks_subscription_link"]
+		}
 		readonly workspace: {
 			readonly type: "workspace"
 		} & (Omit<components["schemas"]["object"], "type"> &
 			(Readonly<Record<string, unknown>> & {
 				/** Format: date-time */
 				readonly created_on?: string
+				/**
+				 * @description Whether signed commits are required for this workspace:
+				 *
+				 *     - true when enforcement is enabled at the workspace level, even if the workspace is no longer on a
+				 *       Premium plan. Signed commits are only enforced on a Premium plan;
+				 *     - otherwise false.
+				 */
+				readonly enforced_signed_commits?: boolean
 				/**
 				 * @description Controls the rules for forking repositories within this workspace.
 				 *
@@ -24377,6 +21445,8 @@ export interface components {
 				 * @enum {string}
 				 */
 				readonly forking_mode?: "allow_forks" | "internal_only"
+				/** @description Indicates whether the workspace belongs to an individual user. */
+				readonly is_personal?: boolean
 				/** @description Indicates whether the workspace enforces private content, or whether it allows public content. */
 				readonly is_privacy_enforced?: boolean
 				/**
@@ -24595,7 +21665,13 @@ export type SchemaCommitComment = components["schemas"]["commit_comment"]
 export type SchemaCommitFile = components["schemas"]["commit_file"]
 export type SchemaCommitstatus = components["schemas"]["commitstatus"]
 export type SchemaCommitter = components["schemas"]["committer"]
-export type SchemaComponent = components["schemas"]["component"]
+export type SchemaCurrentUserPermissionCheck =
+	components["schemas"]["current_user_permission_check"]
+export type SchemaCustomMergeCheck = components["schemas"]["custom_merge_check"]
+export type SchemaCustomOnMergeCheck =
+	components["schemas"]["custom_on_merge_check"]
+export type SchemaCustomPreMergeCheck =
+	components["schemas"]["custom_pre_merge_check"]
 export type SchemaDefaultReviewerAndType =
 	components["schemas"]["default_reviewer_and_type"]
 export type SchemaDeployKey = components["schemas"]["deploy_key"]
@@ -24625,18 +21701,19 @@ export type SchemaDiffstat = components["schemas"]["diffstat"]
 export type SchemaEffectiveRepoBranchingModel =
 	components["schemas"]["effective_repo_branching_model"]
 export type SchemaError = components["schemas"]["error"]
-export type SchemaExportOptions = components["schemas"]["export_options"]
 export type SchemaFileConflict = components["schemas"]["file_conflict"]
+export type SchemaGitMergeabilityCheck =
+	components["schemas"]["git_mergeability_check"]
 export type SchemaGpgAccountKey = components["schemas"]["GPG_account_key"]
 export type SchemaGroup = components["schemas"]["group"]
 export type SchemaHookEvent = components["schemas"]["hook_event"]
-export type SchemaIssue = components["schemas"]["issue"]
-export type SchemaIssueAttachment = components["schemas"]["issue_attachment"]
-export type SchemaIssueChange = components["schemas"]["issue_change"]
-export type SchemaIssueComment = components["schemas"]["issue_comment"]
-export type SchemaIssueJobStatus = components["schemas"]["issue_job_status"]
 export type SchemaLink = components["schemas"]["link"]
-export type SchemaMilestone = components["schemas"]["milestone"]
+export type SchemaMergeQueue = components["schemas"]["merge_queue"]
+export type SchemaMergeQueueCheck = components["schemas"]["merge_queue_check"]
+export type SchemaMergeQueuePullrequest =
+	components["schemas"]["merge_queue_pullrequest"]
+export type SchemaMergeQueueReference =
+	components["schemas"]["merge_queue_reference"]
 export type SchemaObject = components["schemas"]["object"]
 export type SchemaPaginatedAccounts =
 	components["schemas"]["paginated_accounts"]
@@ -24652,8 +21729,6 @@ export type SchemaPaginatedCommitComments =
 	components["schemas"]["paginated_commit_comments"]
 export type SchemaPaginatedCommitstatuses =
 	components["schemas"]["paginated_commitstatuses"]
-export type SchemaPaginatedComponents =
-	components["schemas"]["paginated_components"]
 export type SchemaPaginatedDefaultReviewerAndType =
 	components["schemas"]["paginated_default_reviewer_and_type"]
 export type SchemaPaginatedDeployKeys =
@@ -24673,15 +21748,10 @@ export type SchemaPaginatedGpgUserKeys =
 	components["schemas"]["paginated_gpg_user_keys"]
 export type SchemaPaginatedHookEvents =
 	components["schemas"]["paginated_hook_events"]
-export type SchemaPaginatedIssueAttachments =
-	components["schemas"]["paginated_issue_attachments"]
-export type SchemaPaginatedIssueComments =
-	components["schemas"]["paginated_issue_comments"]
-export type SchemaPaginatedIssues = components["schemas"]["paginated_issues"]
-export type SchemaPaginatedLogEntries =
-	components["schemas"]["paginated_log_entries"]
-export type SchemaPaginatedMilestones =
-	components["schemas"]["paginated_milestones"]
+export type SchemaPaginatedMergeQueuePullrequests =
+	components["schemas"]["paginated_merge_queue_pullrequests"]
+export type SchemaPaginatedMergeQueues =
+	components["schemas"]["paginated_merge_queues"]
 export type SchemaPaginatedPipelineCaches =
 	components["schemas"]["paginated_pipeline_caches"]
 export type SchemaPaginatedPipelineKnownHosts =
@@ -24732,16 +21802,12 @@ export type SchemaPaginatedTags = components["schemas"]["paginated_tags"]
 export type SchemaPaginatedTasks = components["schemas"]["paginated_tasks"]
 export type SchemaPaginatedTreeentries =
 	components["schemas"]["paginated_treeentries"]
-export type SchemaPaginatedVersions =
-	components["schemas"]["paginated_versions"]
 export type SchemaPaginatedWebhookSubscriptions =
 	components["schemas"]["paginated_webhook_subscriptions"]
 export type SchemaPaginatedWorkspaceAccess =
 	components["schemas"]["paginated_workspace_access"]
 export type SchemaPaginatedWorkspaceMemberships =
 	components["schemas"]["paginated_workspace_memberships"]
-export type SchemaPaginatedWorkspaces =
-	components["schemas"]["paginated_workspaces"]
 export type SchemaParticipant = components["schemas"]["participant"]
 export type SchemaPipeline = components["schemas"]["pipeline"]
 export type SchemaPipelineBuildNumber =
@@ -24864,6 +21930,12 @@ export type SchemaPullrequestEndpoint =
 	components["schemas"]["pullrequest_endpoint"]
 export type SchemaPullrequestMergeParameters =
 	components["schemas"]["pullrequest_merge_parameters"]
+export type SchemaPullrequestMergeabilityCheck =
+	components["schemas"]["pullrequest_mergeability_check"]
+export type SchemaPullrequestMergeabilityChecks =
+	components["schemas"]["pullrequest_mergeability_checks"]
+export type SchemaPullrequestStateCheck =
+	components["schemas"]["pullrequest_state_check"]
 export type SchemaPullrequestTask = components["schemas"]["pullrequest_task"]
 export type SchemaPullrequestTaskCreate =
 	components["schemas"]["pullrequest_task_create"]
@@ -24882,18 +21954,13 @@ export type SchemaRepositoryPermission =
 	components["schemas"]["repository_permission"]
 export type SchemaRepositoryUserPermission =
 	components["schemas"]["repository_user_permission"]
-export type SchemaSearchCodeSearchResult =
-	components["schemas"]["search_code_search_result"]
-export type SchemaSearchContentMatch =
-	components["schemas"]["search_content_match"]
-export type SchemaSearchLine = components["schemas"]["search_line"]
-export type SchemaSearchResultPage = components["schemas"]["search_result_page"]
-export type SchemaSearchSegment = components["schemas"]["search_segment"]
 export type SchemaSnippet = components["schemas"]["snippet"]
 export type SchemaSnippetComment = components["schemas"]["snippet_comment"]
 export type SchemaSnippetCommit = components["schemas"]["snippet_commit"]
 export type SchemaSshAccountKey = components["schemas"]["ssh_account_key"]
 export type SchemaSshKey = components["schemas"]["ssh_key"]
+export type SchemaStandardMergeCheck =
+	components["schemas"]["standard_merge_check"]
 export type SchemaSubjectTypes = components["schemas"]["subject_types"]
 export type SchemaTag = components["schemas"]["tag"]
 export type SchemaTask = components["schemas"]["task"]
@@ -24902,9 +21969,12 @@ export type SchemaTeamLinks = components["schemas"]["team_links"]
 export type SchemaTreeentry = components["schemas"]["treeentry"]
 export type SchemaUser = components["schemas"]["user"]
 export type SchemaUserLinks = components["schemas"]["user_links"]
-export type SchemaVersion = components["schemas"]["version"]
 export type SchemaWebhookSubscription =
 	components["schemas"]["webhook_subscription"]
+export type SchemaWebhooksSubscriptionLink =
+	components["schemas"]["webhooks_subscription_link"]
+export type SchemaWebhooksSubscriptionLinks =
+	components["schemas"]["webhooks_subscription_links"]
 export type SchemaWorkspace = components["schemas"]["workspace"]
 export type SchemaWorkspaceAccess = components["schemas"]["workspace_access"]
 export type SchemaWorkspaceBase = components["schemas"]["workspace_base"]
@@ -24924,6 +21994,52 @@ export type RequestBodyProject = components["requestBodies"]["project"]
 export type RequestBodySnippet = components["requestBodies"]["snippet"]
 export type $defs = Record<string, never>
 export interface operations {
+	readonly list_hook_events: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path?: never
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description A mapping of resource/subject types pointing to their individual event types. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["subject_types"]
+				}
+			}
+		}
+	}
+	readonly list_hook_events_for_resource: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description A resource or subject type. */
+				readonly subject_type: "repository" | "workspace"
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description A paginated list of webhook types available to subscribe on. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["paginated_hook_events"]
+				}
+			}
+			/** @description If an invalid `{subject_type}` value was specified. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
 	readonly getCommitHostedPropertyValue: {
 		readonly parameters: {
 			readonly query?: never
@@ -25697,6 +22813,468 @@ export interface operations {
 			}
 		}
 	}
+	readonly list_repository_hooks: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the repository slug or the UUID of the repository, surrounded by curly-braces, for example: `{repository UUID}`. */
+				readonly repo_slug: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The paginated list of installed webhooks. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["paginated_webhook_subscriptions"]
+				}
+			}
+			/** @description If the authenticated user is not an owner on the specified repository. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly create_repository_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the repository slug or the UUID of the repository, surrounded by curly-braces, for example: `{repository UUID}`. */
+				readonly repo_slug: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description If the webhook was registered successfully. */
+			readonly 201: {
+				headers: {
+					/** @description The URL of new newly created webhook. */
+					readonly Location?: string
+					readonly [name: string]: unknown
+				}
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/** @description If the authenticated user does not have permission to install webhooks on the specified repository. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly get_repository_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the repository slug or the UUID of the repository, surrounded by curly-braces, for example: `{repository UUID}`. */
+				readonly repo_slug: string
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The webhook subscription object. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/** @description If the webhook or repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly update_repository_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the repository slug or the UUID of the repository, surrounded by curly-braces, for example: `{repository UUID}`. */
+				readonly repo_slug: string
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The webhook subscription object. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/**
+			 * @description If the authenticated user does not have permission to update
+			 *     the webhook.
+			 */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly delete_repository_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the repository slug or the UUID of the repository, surrounded by curly-braces, for example: `{repository UUID}`. */
+				readonly repo_slug: string
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description When the webhook was deleted successfully */
+			readonly 204: {
+				headers: Readonly<Record<string, unknown>>
+				content?: never
+			}
+			/**
+			 * @description If the authenticated user does not have permission to update
+			 *     the webhook.
+			 */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly listMergeQueues: {
+		readonly parameters: {
+			readonly query?: {
+				/** @description The page number of elements to retrieve. */
+				readonly page?: number
+				/** @description The maximum number of results to return. */
+				readonly pagelen?: number
+				/** @description Optional target branch name to filter merge queues. */
+				readonly target_branch?: string
+			}
+			readonly header?: never
+			readonly path: {
+				/** @description The repository slug. */
+				readonly repo_slug: string
+				/** @description The workspace containing the repository. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description Merge queues retrieved successfully. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["paginated_merge_queues"]
+				}
+			}
+			/** @description Authentication is required. */
+			readonly 401: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The caller does not have read access to the repository. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The repository does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly getMergeQueue: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The UUID of the merge queue. */
+				readonly merge_queue_uuid: string
+				/** @description The repository slug. */
+				readonly repo_slug: string
+				/** @description The workspace containing the repository. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description Merge queue retrieved successfully. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["merge_queue"]
+				}
+			}
+			/** @description The merge queue UUID is invalid. */
+			readonly 400: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description Authentication is required. */
+			readonly 401: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The caller does not have read access to the repository. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The repository or merge queue does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly listMergeQueuePullRequests: {
+		readonly parameters: {
+			readonly query?: {
+				/** @description The page number of elements to retrieve. */
+				readonly page?: number
+				/** @description The maximum number of results to return. */
+				readonly pagelen?: number
+			}
+			readonly header?: never
+			readonly path: {
+				/** @description The UUID of the merge queue. */
+				readonly merge_queue_uuid: string
+				/** @description The repository slug. */
+				readonly repo_slug: string
+				/** @description The workspace containing the repository. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description Merge queue pullrequests retrieved successfully. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["paginated_merge_queue_pullrequests"]
+				}
+			}
+			/** @description The merge queue UUID is invalid. */
+			readonly 400: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description Authentication is required. */
+			readonly 401: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The caller does not have read access to the pullrequest. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The repository or merge queue does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly getMergeQueuePullRequest: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The UUID of the merge queue. */
+				readonly merge_queue_uuid: string
+				/** @description The ID of the pullrequest. */
+				readonly pullrequest_id: number
+				/** @description The repository slug. */
+				readonly repo_slug: string
+				/** @description The workspace containing the repository. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description Merge queue pullrequest retrieved successfully. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["merge_queue_pullrequest"]
+				}
+			}
+			/** @description The merge queue UUID is invalid. */
+			readonly 400: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description Authentication is required. */
+			readonly 401: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The caller does not have read access to the pullrequest. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The repository, merge queue, or pullrequest does not exist, or the pullrequest is no longer in the merge queue. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly removePullRequestFromMergeQueue: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The UUID of the merge queue. */
+				readonly merge_queue_uuid: string
+				/** @description The ID of the pullrequest to remove. */
+				readonly pullrequest_id: number
+				/** @description The repository slug. */
+				readonly repo_slug: string
+				/** @description The workspace containing the repository. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The remove request was accepted. */
+			readonly 202: {
+				headers: Readonly<Record<string, unknown>>
+				content?: never
+			}
+			/** @description The merge queue UUID is invalid. */
+			readonly 400: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description Authentication is required. */
+			readonly 401: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The caller does not have write access to the pullrequest. */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description The repository, merge queue, or pullrequest does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
 	readonly getPipelinesForRepository: {
 		readonly parameters: {
 			readonly query?: {
@@ -25760,7 +23338,12 @@ export interface operations {
 	}
 	readonly createPipelineForRepository: {
 		readonly parameters: {
-			readonly query?: never
+			readonly query?: {
+				/** @description Whether to merge repository-level defaults into the supplied YAML. Defaults to false. */
+				readonly merge_defaults?: boolean
+				/** @description Optional branch name to create from the requested branch or commit target. */
+				readonly target_branch_to_create?: string
+			}
 			readonly header?: never
 			readonly path: {
 				/** @description The repository. */
@@ -27441,66 +25024,6 @@ export interface operations {
 			}
 		}
 	}
-	readonly searchTeam: {
-		readonly parameters: {
-			readonly query: {
-				/** @description Which page of the search results to retrieve */
-				readonly page?: number
-				/** @description How many search results to retrieve per page */
-				readonly pagelen?: number
-				/** @description The search query */
-				readonly search_query: string
-			}
-			readonly header?: never
-			readonly path: {
-				/** @description The account to search in; either the username or the UUID in curly braces */
-				readonly username: string
-			}
-			readonly cookie?: never
-		}
-		readonly requestBody?: never
-		readonly responses: {
-			/** @description Successful search */
-			readonly 200: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["search_result_page"]
-				}
-			}
-			/**
-			 * @description If the search request was invalid due to one of the
-			 *     following reasons:
-			 *
-			 *     * the specified type of target account doesn''t match the actual
-			 *     account type;
-			 *
-			 *     * malformed pagination properties;
-			 *
-			 *     * missing or malformed search query, in the latter case an error
-			 *     key will be returned in `error.data.key` property.
-			 */
-			readonly 400: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-			/** @description Search is not enabled for the requested team, navigate to [https://bitbucket.org/search](https://bitbucket.org/search) to turn it on */
-			readonly 404: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-			/** @description Too many requests, try again later */
-			readonly 429: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-		}
-	}
 	readonly getPipelineVariablesForUser: {
 		readonly parameters: {
 			readonly query?: never
@@ -27720,59 +25243,184 @@ export interface operations {
 			}
 		}
 	}
-	readonly searchAccount: {
+	readonly list_workspace_hooks: {
 		readonly parameters: {
-			readonly query: {
-				/** @description Which page of the search results to retrieve */
-				readonly page?: number
-				/** @description How many search results to retrieve per page */
-				readonly pagelen?: number
-				/** @description The search query */
-				readonly search_query: string
-			}
+			readonly query?: never
 			readonly header?: never
 			readonly path: {
-				/** @description Either the UUID of the account surrounded by curly-braces, for example `{account UUID}`, OR an Atlassian Account ID. */
-				readonly selected_user: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
 			}
 			readonly cookie?: never
 		}
 		readonly requestBody?: never
 		readonly responses: {
-			/** @description Successful search */
+			/** @description The paginated list of installed webhooks. */
 			readonly 200: {
 				headers: Readonly<Record<string, unknown>>
 				content: {
-					readonly "application/json": components["schemas"]["search_result_page"]
+					readonly "application/json": components["schemas"]["paginated_webhook_subscriptions"]
 				}
 			}
-			/**
-			 * @description If the search request was invalid due to one of the
-			 *     following reasons:
-			 *
-			 *     * the specified type of target account doesn''t match the actual
-			 *     account type;
-			 *
-			 *     * malformed pagination properties;
-			 *
-			 *     * missing or malformed search query, in the latter case an error
-			 *     key will be returned in `error.data.key` property.
-			 */
-			readonly 400: {
+			/** @description If the authenticated user is not an owner on the specified workspace. */
+			readonly 403: {
 				headers: Readonly<Record<string, unknown>>
 				content: {
 					readonly "application/json": components["schemas"]["error"]
 				}
 			}
-			/** @description Search is not enabled for the requested user, navigate to [https://bitbucket.org/search](https://bitbucket.org/search) to turn it on */
+			/** @description If the webhook or workspace does not exist. */
 			readonly 404: {
 				headers: Readonly<Record<string, unknown>>
 				content: {
 					readonly "application/json": components["schemas"]["error"]
 				}
 			}
-			/** @description Too many requests, try again later */
-			readonly 429: {
+		}
+	}
+	readonly create_workspace_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The webhook subscription object. */
+			readonly 201: {
+				headers: {
+					/** @description The URL of new newly created webhook. */
+					readonly Location?: string
+					readonly [name: string]: unknown
+				}
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/**
+			 * @description If the authenticated user does not have permission to install
+			 *     webhooks on the specified workspace.
+			 */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or workspace does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly get_workspace_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The webhook subscription object. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/** @description If the webhook or workspace does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly update_workspace_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description The webhook subscription object. */
+			readonly 200: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["webhook_subscription"]
+				}
+			}
+			/**
+			 * @description If the authenticated user does not have permission to update
+			 *     the webhook.
+			 */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or workspace does not exist. */
+			readonly 404: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+		}
+	}
+	readonly delete_workspace_hook: {
+		readonly parameters: {
+			readonly query?: never
+			readonly header?: never
+			readonly path: {
+				/** @description The webhook's id. */
+				readonly uid: string
+				/** @description This can either be the workspace ID (slug) or the workspace UUID surrounded by curly-braces, for example `{workspace UUID}`. */
+				readonly workspace: string
+			}
+			readonly cookie?: never
+		}
+		readonly requestBody?: never
+		readonly responses: {
+			/** @description When the webhook was deleted successfully */
+			readonly 204: {
+				headers: Readonly<Record<string, unknown>>
+				content?: never
+			}
+			/**
+			 * @description If the authenticated user does not have permission to update
+			 *     the webhook.
+			 */
+			readonly 403: {
+				headers: Readonly<Record<string, unknown>>
+				content: {
+					readonly "application/json": components["schemas"]["error"]
+				}
+			}
+			/** @description If the webhook or workspace does not exist. */
+			readonly 404: {
 				headers: Readonly<Record<string, unknown>>
 				content: {
 					readonly "application/json": components["schemas"]["error"]
@@ -28117,66 +25765,6 @@ export interface operations {
 			}
 			/** @description The workspace or the variable with the provided UUID does not exist. */
 			readonly 404: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-		}
-	}
-	readonly searchWorkspace: {
-		readonly parameters: {
-			readonly query: {
-				/** @description Which page of the search results to retrieve */
-				readonly page?: number
-				/** @description How many search results to retrieve per page */
-				readonly pagelen?: number
-				/** @description The search query */
-				readonly search_query: string
-			}
-			readonly header?: never
-			readonly path: {
-				/** @description The workspace to search in; either the slug or the UUID in curly braces */
-				readonly workspace: string
-			}
-			readonly cookie?: never
-		}
-		readonly requestBody?: never
-		readonly responses: {
-			/** @description Successful search */
-			readonly 200: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["search_result_page"]
-				}
-			}
-			/**
-			 * @description If the search request was invalid due to one of the
-			 *     following reasons:
-			 *
-			 *     * the specified type of target account doesn''t match the actual
-			 *     account type;
-			 *
-			 *     * malformed pagination properties;
-			 *
-			 *     * missing or malformed search query, in the latter case an error
-			 *     key will be returned in `error.data.key` property.
-			 */
-			readonly 400: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-			/** @description Search is not enabled for the requested workspace, navigate to [https://bitbucket.org/search](https://bitbucket.org/search) to turn it on */
-			readonly 404: {
-				headers: Readonly<Record<string, unknown>>
-				content: {
-					readonly "application/json": components["schemas"]["error"]
-				}
-			}
-			/** @description Too many requests, try again later */
-			readonly 429: {
 				headers: Readonly<Record<string, unknown>>
 				content: {
 					readonly "application/json": components["schemas"]["error"]

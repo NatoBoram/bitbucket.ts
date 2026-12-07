@@ -15,9 +15,51 @@ export class BitbucketCloudClient {
 		this.openapi = createClient<paths, "application/json">(clientOptions)
 	}
 
+	/** Get a webhook resource
+	 *
+	 * Returns the webhook resource or subject types on which webhooks can be registered.
+	 * Each resource/subject type contains an `events` link that returns the paginated list of specific events each individual subject type can emit.
+	 * This endpoint is publicly accessible and does not require authentication or scopes.
+	 */
+	async list_hook_events(
+		...init: InitParam<MaybeOptionalInit<paths["/hook_events"], "get">>
+	): Promise<
+		FetchResponse<
+			paths["/hook_events"]["get"],
+			MaybeOptionalInit<paths["/hook_events"], "get">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request("get", "/hook_events", ...init)
+	}
+
+	/** List subscribable webhook types
+	 *
+	 * Returns a paginated list of all valid webhook events for the specified entity.
+	 * **The team and user webhooks are deprecated, and you should use workspace instead. For more information, see [the announcement](https://developer.atlassian.com/cloud/bitbucket/bitbucket-api-teams-deprecation/).**
+	 * This is public data that does not require any scopes or authentication.
+	 * NOTE: The example response is a truncated response object for the `workspace` `subject_type`. We return the same structure for the other `subject_type` objects.
+	 */
+	async list_hook_events_for_resource(
+		...init: InitParam<
+			MaybeOptionalInit<paths["/hook_events/{subject_type}"], "get">
+		>
+	): Promise<
+		FetchResponse<
+			paths["/hook_events/{subject_type}"]["get"],
+			MaybeOptionalInit<paths["/hook_events/{subject_type}"], "get">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request("get", "/hook_events/{subject_type}", ...init)
+	}
+
 	/** Get a commit application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+	 *
 	 */
 	async getCommitHostedPropertyValue(
 		...init: InitParam<
@@ -45,7 +87,10 @@ export class BitbucketCloudClient {
 
 	/** Update a commit application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Update an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+	 *
 	 */
 	async updateCommitHostedPropertyValue(
 		...init: InitParam<
@@ -73,7 +118,10 @@ export class BitbucketCloudClient {
 
 	/** Delete a commit application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a commit.
+	 *
 	 */
 	async deleteCommitHostedPropertyValue(
 		...init: InitParam<
@@ -797,6 +845,345 @@ export class BitbucketCloudClient {
 		)
 	}
 
+	/** List webhooks for a repository
+	 *
+	 * Returns a paginated list of webhooks installed on this repository.
+	 *
+	 */
+	async list_repository_hooks(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/hooks"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/hooks",
+			...init,
+		)
+	}
+
+	/** Create a webhook for a repository
+	 *
+	 * Creates a new webhook on the specified repository.
+	 *
+	 * Workspace webhooks are fired for events from all repositories
+	 * contained by that workspace.
+	 *
+	 * Example:
+	 * ```
+	 * $ curl -X POST -u credentials -H 'Content-Type: application/json'
+	 *   https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks
+	 *   -d '
+	 *     {
+	 *       "description": "Webhook Description",
+	 *       "url": "https://example.com/",
+	 *       "active": true,
+	 *       "secret": "this is a really bad secret",
+	 *       "events": [
+	 *         "repo:push",
+	 *         "issue:created",
+	 *         "issue:updated"
+	 *       ]
+	 *     }'
+	 * ```
+	 *
+	 * When the `secret` is provided it will be used as the key to
+	 * generate a HMAC digest value sent in the `X-Hub-Signature` header
+	 * at delivery time. Passing a `null` or empty `secret` or not
+	 * passing a `secret` will leave the webhook's secret unset.
+	 * Bitbucket only generates the `X-Hub-Signature` when the webhook's
+	 * secret is set.
+	 *
+	 * This call requires the webhook scope, as well as any scope
+	 * that applies to the events that the webhook subscribes to. In the
+	 * example above that means: `webhook`, `repository` and `issue`.
+	 *
+	 * The `url` must properly resolve and cannot be an internal,
+	 * non-routed address.
+	 *
+	 */
+	async create_repository_hook(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks"],
+				"post"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/hooks"]["post"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks"],
+				"post"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"post",
+			"/repositories/{workspace}/{repo_slug}/hooks",
+			...init,
+		)
+	}
+
+	/** Get a webhook for a repository
+	 *
+	 * Returns the webhook with the specified id installed on the
+	 * specified repository.
+	 *
+	 */
+	async get_repository_hook(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/hooks/{uid}",
+			...init,
+		)
+	}
+
+	/** Update a webhook for a repository
+	 *
+	 * Updates the specified webhook subscription.
+	 *
+	 * The following properties can be mutated:
+	 *
+	 * * `description`
+	 * * `url`
+	 * * `secret`
+	 * * `active`
+	 * * `events`
+	 *
+	 * The hook's secret is used as a key to generate the HMAC hex digest
+	 * sent in the `X-Hub-Signature` header at delivery time. This
+	 * signature is only generated when the hook has a secret.
+	 *
+	 * Set the hook's secret by passing the new value in the `secret`
+	 * field. Passing a `null` value in the `secret` field will remove
+	 * the secret from the hook. The hook's secret can be left unchanged
+	 * by not passing the `secret` field in the request.
+	 *
+	 */
+	async update_repository_hook(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"put"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"]["put"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"put"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"put",
+			"/repositories/{workspace}/{repo_slug}/hooks/{uid}",
+			...init,
+		)
+	}
+
+	/** Delete a webhook for a repository
+	 *
+	 * Deletes the specified webhook subscription from the given
+	 * repository.
+	 *
+	 */
+	async delete_repository_hook(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"delete"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"]["delete"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/hooks/{uid}"],
+				"delete"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"delete",
+			"/repositories/{workspace}/{repo_slug}/hooks/{uid}",
+			...init,
+		)
+	}
+
+	/** List merge queues
+	 *
+	 * Lists merge queues configured for a repository. Optionally filter by branch.
+	 */
+	async listMergeQueues(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/merge-queues"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/merge-queues",
+			...init,
+		)
+	}
+
+	/** Get a merge queue
+	 *
+	 * Gets a merge queue by UUID.
+	 */
+	async getMergeQueue(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}",
+			...init,
+		)
+	}
+
+	/** List pullrequests in a merge queue
+	 *
+	 * Lists pullrequests currently associated with a merge queue.
+	 */
+	async listMergeQueuePullRequests(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue",
+			...init,
+		)
+	}
+
+	/** Get a pullrequest in a merge queue
+	 *
+	 * Gets a specific pullrequest in a merge queue.
+	 */
+	async getMergeQueuePullRequest(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"],
+				"get"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"]["get"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"],
+				"get"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"get",
+			"/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}",
+			...init,
+		)
+	}
+
+	/** Remove a pullrequest from a merge queue
+	 *
+	 * Removes a pullrequest from the specified merge queue asynchronously.
+	 */
+	async removePullRequestFromMergeQueue(
+		...init: InitParam<
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"],
+				"delete"
+			>
+		>
+	): Promise<
+		FetchResponse<
+			paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"]["delete"],
+			MaybeOptionalInit<
+				paths["/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}"],
+				"delete"
+			>,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"delete",
+			"/repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}",
+			...init,
+		)
+	}
+
 	/** List pipelines
 	 *
 	 * Find pipelines in a repository.
@@ -1023,6 +1410,15 @@ export class BitbucketCloudClient {
 	 * the necessary metadata to determine which type of pipeline will be instantiated. These query parameters
 	 * are derived from the JSON equivalent by turning each property into a key-value pair with the JSON path
 	 * of the property as the new key.
+	 *
+	 * ## Optional on-demand query parameters
+	 *
+	 * Use `merge_defaults=true` to merge repository-level defaults into the supplied YAML. Pipelines merges
+	 * `image`, `options`, `clone`, `export`, `labels`, and definitions. The supplied YAML still controls
+	 * pipeline steps.
+	 *
+	 * Use `target_branch_to_create` to create a branch from the requested branch or commit target before the
+	 * run starts. Pipelines then uses the new branch as the on-demand pipeline target.
 	 *
 	 * ## Trigger on-demand pipeline for a branch
 	 *
@@ -2287,7 +2683,10 @@ export class BitbucketCloudClient {
 
 	/** Get a repository application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+	 *
 	 */
 	async getRepositoryHostedPropertyValue(
 		...init: InitParam<
@@ -2315,7 +2714,10 @@ export class BitbucketCloudClient {
 
 	/** Update a repository application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Update an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+	 *
 	 */
 	async updateRepositoryHostedPropertyValue(
 		...init: InitParam<
@@ -2343,7 +2745,10 @@ export class BitbucketCloudClient {
 
 	/** Delete a repository application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a repository.
+	 *
 	 */
 	async deleteRepositoryHostedPropertyValue(
 		...init: InitParam<
@@ -2371,7 +2776,11 @@ export class BitbucketCloudClient {
 
 	/** Get a pull request application property
 	 *
-	 * Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
+	 * Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+	 * request.
+	 *
 	 */
 	async getPullRequestHostedPropertyValue(
 		...init: InitParam<
@@ -2399,7 +2808,11 @@ export class BitbucketCloudClient {
 
 	/** Update a pull request application property
 	 *
-	 * Update an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
+	 * Update an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+	 * request.
+	 *
 	 */
 	async updatePullRequestHostedPropertyValue(
 		...init: InitParam<
@@ -2427,7 +2840,11 @@ export class BitbucketCloudClient {
 
 	/** Delete a pull request application property
 	 *
-	 * Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a pull request.
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
+	 * Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a pull
+	 * request.
+	 *
 	 */
 	async deletePullRequestHostedPropertyValue(
 		...init: InitParam<
@@ -2598,42 +3015,6 @@ export class BitbucketCloudClient {
 		)
 	}
 
-	/** Search for code in a team's repositories
-	 *
-	 * This API will be deprecated on November 1, 2026.
-	 *
-	 * Search for code in the repositories of the specified team.
-	 *
-	 * Note that searches can match in the file's text (`content_matches`),
-	 * the path (`path_matches`), or both.
-	 *
-	 * You can use the same syntax for the search query as in the UI.
-	 * E.g. to search for "foo" only within the repository "demo",
-	 * use the query parameter `search_query=foo+repo:demo`.
-	 *
-	 * Similar to other APIs, you can request more fields using a
-	 * `fields` query parameter. E.g. to get some more information about
-	 * the repository of matched files, use the query parameter
-	 * `search_query=foo&fields=%2Bvalues.file.commit.repository`
-	 * (the `%2B` is a URL-encoded `+`).
-	 *
-	 * Try `fields=%2Bvalues.*.*.*.*` to get an idea what's possible.
-	 *
-	 */
-	async searchTeam(
-		...init: InitParam<
-			MaybeOptionalInit<paths["/teams/{username}/search/code"], "get">
-		>
-	): Promise<
-		FetchResponse<
-			paths["/teams/{username}/search/code"]["get"],
-			MaybeOptionalInit<paths["/teams/{username}/search/code"], "get">,
-			"application/json"
-		>
-	> {
-		return this.openapi.request("get", "/teams/{username}/search/code", ...init)
-	}
-
 	/** List variables for a user
 	 *
 	 * Find user level variables.
@@ -2781,7 +3162,10 @@ export class BitbucketCloudClient {
 
 	/** Get a user application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Retrieve an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+	 *
 	 */
 	async retrieveUserHostedPropertyValue(
 		...init: InitParam<
@@ -2809,7 +3193,10 @@ export class BitbucketCloudClient {
 
 	/** Update a user application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Update an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+	 *
 	 */
 	async updateUserHostedPropertyValue(
 		...init: InitParam<
@@ -2837,7 +3224,10 @@ export class BitbucketCloudClient {
 
 	/** Delete a user application property
 	 *
+	 * This API will be deprecated on January 31, 2027 as part of [end of support for Connect app](https://community.developer.atlassian.com/t/bitbucket-cloud-announcing-connect-end-of-support-timeline-and-next-steps/98760).
+	 *
 	 * Delete an [application property](/cloud/bitbucket/application-properties/) value stored against a user.
+	 *
 	 */
 	async deleteUserHostedPropertyValue(
 		...init: InitParam<
@@ -2863,40 +3253,168 @@ export class BitbucketCloudClient {
 		)
 	}
 
-	/** Search for code in a user's repositories
+	/** List webhooks for a workspace
 	 *
-	 * This API will be deprecated on November 1, 2026.
-	 *
-	 * Search for code in the repositories of the specified user.
-	 *
-	 * Note that searches can match in the file's text (`content_matches`),
-	 * the path (`path_matches`), or both.
-	 *
-	 * You can use the same syntax for the search query as in the UI.
-	 * E.g. to search for "foo" only within the repository "demo",
-	 * use the query parameter `search_query=foo+repo:demo`.
-	 *
-	 * Similar to other APIs, you can request more fields using a
-	 * `fields` query parameter. E.g. to get some more information about
-	 * the repository of matched files, use the query parameter
-	 * `search_query=foo&fields=%2Bvalues.file.commit.repository`
-	 * (the `%2B` is a URL-encoded `+`).
-	 *
+	 * Returns a paginated list of webhooks installed on this workspace.
 	 */
-	async searchAccount(
+	async list_workspace_hooks(
 		...init: InitParam<
-			MaybeOptionalInit<paths["/users/{selected_user}/search/code"], "get">
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks"], "get">
 		>
 	): Promise<
 		FetchResponse<
-			paths["/users/{selected_user}/search/code"]["get"],
-			MaybeOptionalInit<paths["/users/{selected_user}/search/code"], "get">,
+			paths["/workspaces/{workspace}/hooks"]["get"],
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks"], "get">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request("get", "/workspaces/{workspace}/hooks", ...init)
+	}
+
+	/** Create a webhook for a workspace
+	 *
+	 * Creates a new webhook on the specified workspace.
+	 *
+	 * Workspace webhooks are fired for events from all repositories
+	 * contained by that workspace.
+	 *
+	 * Example:
+	 * ```
+	 * $ curl -X POST -u credentials -H 'Content-Type: application/json'
+	 *   https://api.bitbucket.org/2.0/workspaces/my-workspace/hooks
+	 *   -d '
+	 *     {
+	 *       "description": "Webhook Description",
+	 *       "url": "https://example.com/",
+	 *       "active": true,
+	 *       "secret": "this is a really bad secret",
+	 *       "events": [
+	 *         "repo:push",
+	 *         "issue:created",
+	 *         "issue:updated"
+	 *       ]
+	 *     }'
+	 * ```
+	 *
+	 * When the `secret` is provided it will be used as the key to
+	 * generate a HMAC digest value sent in the `X-Hub-Signature` header
+	 * at delivery time. Passing a `null` or empty `secret` or not
+	 * passing a `secret` will leave the webhook's secret unset.
+	 * Bitbucket only generates the `X-Hub-Signature` when the webhook's
+	 * secret is set.
+	 *
+	 * This call requires the webhook scope, as well as any scope
+	 * that applies to the events that the webhook subscribes to. In the
+	 * example above that means: `webhook`, `repository` and `issue`.
+	 *
+	 * The `url` must properly resolve and cannot be an internal,
+	 * non-routed address.
+	 *
+	 * Only workspace owners can install webhooks on workspaces.
+	 *
+	 */
+	async create_workspace_hook(
+		...init: InitParam<
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks"], "post">
+		>
+	): Promise<
+		FetchResponse<
+			paths["/workspaces/{workspace}/hooks"]["post"],
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks"], "post">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"post",
+			"/workspaces/{workspace}/hooks",
+			...init,
+		)
+	}
+
+	/** Get a webhook for a workspace
+	 *
+	 * Returns the webhook with the specified id installed on the
+	 * specified workspace.
+	 *
+	 */
+	async get_workspace_hook(
+		...init: InitParam<
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "get">
+		>
+	): Promise<
+		FetchResponse<
+			paths["/workspaces/{workspace}/hooks/{uid}"]["get"],
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "get">,
 			"application/json"
 		>
 	> {
 		return this.openapi.request(
 			"get",
-			"/users/{selected_user}/search/code",
+			"/workspaces/{workspace}/hooks/{uid}",
+			...init,
+		)
+	}
+
+	/** Update a webhook for a workspace
+	 *
+	 * Updates the specified webhook subscription.
+	 *
+	 * The following properties can be mutated:
+	 *
+	 * * `description`
+	 * * `url`
+	 * * `secret`
+	 * * `active`
+	 * * `events`
+	 *
+	 * The hook's secret is used as a key to generate the HMAC hex digest
+	 * sent in the X-Hub-Signature header at delivery time.
+	 * This signature is only generated when the hook has a secret.
+	 *
+	 * Set the hook's secret by passing the new value in the secret field
+	 * . Passing a null value in the secret field will remove the secret
+	 * from the hook. The hook's secret can be left unchanged by not
+	 * passing the secret field in the request.
+	 *
+	 */
+	async update_workspace_hook(
+		...init: InitParam<
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "put">
+		>
+	): Promise<
+		FetchResponse<
+			paths["/workspaces/{workspace}/hooks/{uid}"]["put"],
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "put">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"put",
+			"/workspaces/{workspace}/hooks/{uid}",
+			...init,
+		)
+	}
+
+	/** Delete a webhook for a workspace
+	 *
+	 * Deletes the specified webhook subscription from the given
+	 * workspace.
+	 *
+	 */
+	async delete_workspace_hook(
+		...init: InitParam<
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "delete">
+		>
+	): Promise<
+		FetchResponse<
+			paths["/workspaces/{workspace}/hooks/{uid}"]["delete"],
+			MaybeOptionalInit<paths["/workspaces/{workspace}/hooks/{uid}"], "delete">,
+			"application/json"
+		>
+	> {
+		return this.openapi.request(
+			"delete",
+			"/workspaces/{workspace}/hooks/{uid}",
 			...init,
 		)
 	}
@@ -3233,46 +3751,6 @@ export class BitbucketCloudClient {
 		return this.openapi.request(
 			"delete",
 			"/workspaces/{workspace}/pipelines-config/variables/{variable_uuid}",
-			...init,
-		)
-	}
-
-	/** Search for code in a workspace
-	 *
-	 * This API will be deprecated on November 1, 2026.
-	 *
-	 * Search for code in the repositories of the specified workspace.
-	 *
-	 * Note that searches can match in the file's text (`content_matches`),
-	 * the path (`path_matches`), or both.
-	 *
-	 * You can use the same syntax for the search query as in the UI.
-	 * E.g. to search for "foo" only within the repository "demo",
-	 * use the query parameter `search_query=foo+repo:demo`.
-	 *
-	 * Similar to other APIs, you can request more fields using a
-	 * `fields` query parameter. E.g. to get some more information about
-	 * the repository of matched files, use the query parameter
-	 * `search_query=foo&fields=%2Bvalues.file.commit.repository`
-	 * (the `%2B` is a URL-encoded `+`).
-	 *
-	 * Try `fields=%2Bvalues.*.*.*.*` to get an idea what's possible.
-	 *
-	 */
-	async searchWorkspace(
-		...init: InitParam<
-			MaybeOptionalInit<paths["/workspaces/{workspace}/search/code"], "get">
-		>
-	): Promise<
-		FetchResponse<
-			paths["/workspaces/{workspace}/search/code"]["get"],
-			MaybeOptionalInit<paths["/workspaces/{workspace}/search/code"], "get">,
-			"application/json"
-		>
-	> {
-		return this.openapi.request(
-			"get",
-			"/workspaces/{workspace}/search/code",
 			...init,
 		)
 	}
